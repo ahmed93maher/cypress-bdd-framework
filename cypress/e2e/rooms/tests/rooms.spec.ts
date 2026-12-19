@@ -12,11 +12,17 @@ When(
   },
 );
 
+When(
+  "user tries to create a {string} room named {string} priced {string}",
+  (type: string, name: string, price: string) => {
+    roomsPage.submitRoom(name, type, price);
+  },
+);
+
 Then(
   "user sees the latest room listed as {string}, {string}, priced {string}",
   (name: string, type: string, price: string) => {
     roomsPage.assertLatestRoom(name, type, price);
-    roomsPage.saveLatestRoomId();
   },
 );
 

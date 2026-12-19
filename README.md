@@ -197,9 +197,12 @@ has to know about it. The hierarchy stays two levels deep: `BaseComponent` ->
 
 **Pages that create data remember it.** `RoomsPage` is a singleton
 (`RoomsPage.Instance`), and every room a test creates has its id recorded in
-`createdRoomIds`, read from the new row in the room list (`read()` in
+`createdRoomIds`. `createRoom()` submits the form, waits until the new room is
+the last row of the list, and ends by reading that row's id (`read()` in
 `BaseComponent` hands the value to the page, so the page still has no Cypress
-in it). Deleting them once a feature finishes comes with milestone 3.
+in it). A submission that is expected to fail goes through `submitRoom()`
+instead, so it never records anything. Deleting the recorded rooms once a
+feature finishes comes with milestone 3.
 
 **No fixed waits.** Nothing calls `cy.wait(ms)`. Actions wait on the network
 request they trigger (the `@waitForRequest` decorator), and every action or

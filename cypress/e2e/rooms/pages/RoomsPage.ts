@@ -42,12 +42,24 @@ export class RoomsPage extends BasePage {
     latestPrice: "[data-testid='roomlisting']:last p[id^='roomPrice']",
   };
 
+  /** Fill in the new-room form and submit it, whether or not the app accepts it. */
   @waitForRequest(createRoomRequest)
-  createRoom(name: string, type: string, price: string): void {
+  submitRoom(name: string, type: string, price: string): void {
     this.type(this.selectors.name, name);
     this.select(this.selectors.type, type);
     this.type(this.selectors.price, price);
     this.click(this.selectors.create);
+  }
+
+  /**
+   * Create a room that must succeed: submit it, wait until it is the last row
+   * of the list (the list refreshes after the create request), then record its
+   * id for cleanup.
+   */
+  createRoom(name: string, type: string, price: string): void {
+    this.submitRoom(name, type, price);
+    this.assert(this.selectors.latestName, "have.text", name);
+    this.saveLatestRoomId();
   }
 
   assertLatestRoom(name: string, type: string, price: string): void {
@@ -57,11 +69,11 @@ export class RoomsPage extends BasePage {
   }
 
   /**
-   * Record the id of the last room in the list. Call it only once the new room
-   * has been confirmed as the last row (assertLatestRoom), or it records the
-   * room before it. Rows are rendered with id="room<id>".
+   * Record the id of the last room in the list. Only correct once the new room
+   * is confirmed as the last row, which createRoom() does first. Rows are
+   * rendered with id="room<id>".
    */
-  saveLatestRoomId(): void {
+  private saveLatestRoomId(): void {
     this.read(this.selectors.latestRow, "id", (rowId) => {
       this.createdRoomIds.push(Number(rowId.replace("room", "")));
     });
