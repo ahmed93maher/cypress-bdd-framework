@@ -14,11 +14,7 @@ export interface Actionable<Name extends string = string> {
   /** Open the page at its path. */
   visit(): void;
 
-  /**
-   * Replace a field's value: find it, clear it, type into it. Whether the value
-   * is hidden from the log is decided by the field itself (a password input),
-   * not by the caller.
-   */
+  /** Replace a field's value: find it, clear it, type into it. */
   type(name: Name, value: string): void;
 
   click(name: Name): void;

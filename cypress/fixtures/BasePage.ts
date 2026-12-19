@@ -43,19 +43,9 @@ export abstract class BasePage implements Actionable, Verifiable {
     cy.visit(this.path);
   }
 
-  /**
-   * Replace the field's value: find it, clear it, type into it. If the app
-   * renders the field as a password input, the value is kept out of the Cypress
-   * log (and so out of screenshots, videos and CI reports).
-   */
+  /** Replace the field's value: find it, clear it, type into it. */
   type(name: keyof this["selectors"] & string, value: string): void {
-    this.getElement(name)
-      .invoke({ log: false }, "attr", "type")
-      .then((inputType) => {
-        // Looked up again rather than reusing the element: the page may have
-        // re-rendered it in the meantime.
-        this.getElement(name).clear().type(value, { log: inputType !== "password" });
-      });
+    this.getElement(name).clear().type(value);
   }
 
   click(name: keyof this["selectors"] & string): void {
