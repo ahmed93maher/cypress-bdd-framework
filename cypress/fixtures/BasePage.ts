@@ -1,4 +1,4 @@
-import type { Actionable } from "./contracts";
+import type { Actionable, Expected, Verifiable } from "./contracts";
 
 /**
  * What every page shares: where it lives, its selectors, and every way a page
@@ -7,12 +7,13 @@ import type { Actionable } from "./contracts";
  * The contract, followed by every page:
  *   1. Declare all selectors in one `selectors` map: name -> selector string,
  *      matched by attribute or structure, never by visible text.
- *   2. Act and assert only through the methods below (`this.type`,
- *      `this.click`, `this.assertText` ...). Pages contain no Cypress commands:
- *      how to find, clear, type and click lives here, once.
- *   3. The commands (visit, type, click) are the `Actionable` contract in
- *      contracts.ts. BasePage implements it, so they are public: page methods
- *      like signIn() are what steps should call, by convention.
+ *   2. Act and check only through the methods below (`this.type`,
+ *      `this.click`, `this.assert`). Pages contain no Cypress commands: how to
+ *      find, clear, type, click and check lives here, once.
+ *   3. Those methods are the contracts in contracts.ts: `Actionable` (visit,
+ *      type, click) and `Verifiable` (assert). BasePage implements them, so
+ *      they are public: page methods like signIn() are what steps should call,
+ *      by convention.
  *
  * Every method takes a selector *name*, typed as `keyof this["selectors"]`:
  * the keys of the page's own map. Pages write a plain object, and
@@ -25,7 +26,7 @@ import type { Actionable } from "./contracts";
  * Kept deliberately shallow. Pages extend this one class and nothing else;
  * UI shared between pages becomes a component, not a deeper subclass.
  */
-export abstract class BasePage implements Actionable {
+export abstract class BasePage implements Actionable, Verifiable {
   /** Path relative to baseUrl, e.g. "/admin". */
   protected abstract readonly path: string;
 
@@ -61,14 +62,11 @@ export abstract class BasePage implements Actionable {
     this.getElement(name).click();
   }
 
-  // ---- Assertions (to be decided: a query contract of their own) ----
+  // ---- Checks: the Verifiable contract (contracts.ts) ----
 
-  protected assertVisible(name: keyof this["selectors"] & string): void {
-    this.getElement(name).should("be.visible");
-  }
-
-  protected assertText(name: keyof this["selectors"] & string, text: string): void {
-    this.getElement(name).should("be.visible").and("contain.text", text);
+  /** Any `.should()` assertion on the named element, retried by Cypress. */
+  assert(name: keyof this["selectors"] & string, assertion: string, ...expected: Expected): void {
+    this.getElement(name).should(assertion, ...expected);
   }
 
   // ---- The one place an element is looked up ----

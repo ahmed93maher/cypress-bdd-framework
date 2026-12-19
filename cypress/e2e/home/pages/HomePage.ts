@@ -8,6 +8,6 @@ export class HomePage extends BasePage {
   };
 
   assertWelcomeShown(): void {
-    this.assertVisible("welcome");
+    this.assert("welcome", "be.visible");
   }
 }

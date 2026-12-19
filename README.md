@@ -53,7 +53,7 @@ cypress/
     BasePage.ts             what every page object extends
     Users.ts                singleton holding the credentials a scenario signs in with
     decorators.ts           page-method decorators, e.g. @waitForRequest
-    contracts.ts            interfaces BasePage implements, e.g. Actionable
+    contracts.ts            interfaces BasePage implements: Actionable, Verifiable
   support/
     pages.ts                the page registry: Gherkin names -> page objects
     e2e.ts                  global hooks
@@ -100,9 +100,8 @@ for the page to load, and every action and assertion retries until its element
 is there.
 
 **Pages contain no Cypress commands.** `BasePage` owns every way a page
-touches the browser: `type`, `click`, `assertVisible`, `assertText`, plus
-navigation. Pages declare their selectors and build their
-methods from those actions:
+touches the browser: `visit`, `type`, `click` and `assert`. Pages declare
+their selectors and build their methods from those:
 
 ```ts
 export class AdminLoginPage extends BasePage {
@@ -140,13 +139,27 @@ TypeScript can't read the keys of a protected member through `this`.)
 
 **BasePage implements contracts.** `fixtures/contracts.ts` holds interfaces
 that say what every page must be able to do, with no code, split by
-Command-Query Separation. `Actionable` is the commands, which change the page
-and return nothing: `visit`, `type`, `click`. `BasePage implements Actionable`,
-so removing or hiding one of them fails the build. Interfaces can only describe
-public methods, so the commands are public; steps still call business methods
-like `signIn()` by convention, and a direct `loginPage.type("usrname", ...)`
-still fails on the selector name. Queries (reading and checking the page) are
-not a contract yet.
+Command-Query Separation. `Actionable` is the commands, which change the page:
+`visit`, `type`, `click`. `Verifiable` is the checks, which only look at it.
+`BasePage implements Actionable, Verifiable`, so removing or hiding one of them
+fails the build. Interfaces can only describe public methods, so these are
+public; steps still call business methods like `signIn()` by convention, and a
+direct `loginPage.type("usrname", ...)` still fails on the selector name.
+
+**One assert for every check.** Instead of a method per assertion,
+`Verifiable` has one, which forwards to Cypress's `.should()`:
+
+```ts
+this.assert("error", "contain.text", "Invalid credentials");
+this.assert("submit", "be.disabled");
+this.assert("username", "have.attr", "placeholder", "Enter username");
+```
+
+Any chainer `.should()` accepts works, with no new code per assertion. The
+check stays chained onto the element lookup, so Cypress retries it until it
+passes; reading a value out first and comparing it afterwards would check once
+and flake. Expected values are typed as zero, one or two arguments, matching
+`.should()`, so a stray extra argument fails the type-check.
 
 **A shallow BasePage.** `BasePage` holds only what every page shares: its path
 and how to touch the browser. Pages extend it and nothing

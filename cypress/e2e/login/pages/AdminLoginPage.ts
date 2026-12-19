@@ -18,10 +18,11 @@ export class AdminLoginPage extends BasePage {
   }
 
   assertFormShown(): void {
-    this.assertVisible("submit");
+    this.assert("submit", "be.visible");
   }
 
   assertError(message: string): void {
-    this.assertText("error", message);
+    this.assert("error", "be.visible");
+    this.assert("error", "contain.text", message);
   }
 }
