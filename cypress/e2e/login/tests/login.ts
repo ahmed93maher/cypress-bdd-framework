@@ -1,9 +1,13 @@
 import { Then, When } from "@badeball/cypress-cucumber-preprocessor";
-import { pages } from "../pages";
+import { pages } from "../../../support/pages";
 
+// The spec file for login.feature: steps only this feature uses.
+// Loaded automatically because it shares the feature's name and folder.
+// Navigation and "which page am I on" are common steps
+// (cypress/support/step_definitions/common.steps.ts).
+//
 // Steps stay thin: each one is a call or two on a page object.
-// Selectors and waits live in the pages, never here. Navigation and
-// "which page am I on" are common steps (common.steps.ts).
+// Selectors and waits live in the pages, never here.
 const loginPage = pages["admin login"];
 const roomsPage = pages["admin rooms"];
 

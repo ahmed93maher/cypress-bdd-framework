@@ -1,4 +1,4 @@
-import { BasePage } from "./BasePage";
+import { BasePage } from "../../../fixtures/BasePage";
 
 export class AdminLoginPage extends BasePage {
   protected readonly path = "/admin";

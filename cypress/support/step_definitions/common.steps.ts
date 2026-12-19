@@ -3,7 +3,7 @@ import {
   Given,
   Then,
 } from "@badeball/cypress-cucumber-preprocessor";
-import type { BasePage } from "../pages/BasePage";
+import type { BasePage } from "../../fixtures/BasePage";
 import { pages, type PageName } from "../pages";
 
 /**

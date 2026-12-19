@@ -1,4 +1,4 @@
-import { BasePage } from "./BasePage";
+import { BasePage } from "../../../fixtures/BasePage";
 
 /** The guest-facing front page. */
 export class HomePage extends BasePage {

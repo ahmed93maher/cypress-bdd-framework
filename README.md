@@ -39,12 +39,22 @@ npm run typecheck
 
 ```
 cypress/
-  e2e/                  .feature files, one folder per module (admin/, booking/ ...)
+  e2e/                      one folder per module under test
+    login/
+      pages/                the module's page objects (AdminLoginPage.ts)
+      tests/
+        login.feature       the scenarios
+        login.ts            its spec file: steps only this feature uses
+    rooms/pages/            AdminRoomsPage.ts
+    home/pages/             HomePage.ts
+  fixtures/
+    BasePage.ts             what every page object extends
   support/
-    pages/              BasePage, one page object per page, and index.ts: the page registry
-    steps/              common.steps.ts (shared by every feature) + one steps file per feature
-    e2e.ts              global hooks
-docker-compose.yml      the app (pinned images) and the Cypress runner
+    pages.ts                the page registry: Gherkin names -> page objects
+    step_definitions/
+      common.steps.ts       steps shared by every feature
+    e2e.ts                  global hooks
+docker-compose.yml          the app (pinned images) and the Cypress runner
 ```
 
 ## Design decisions
@@ -53,7 +63,20 @@ docker-compose.yml      the app (pinned images) and the Cypress runner
 object. Selectors, waits and the mechanics of a page live in the page object, so
 a UI change is fixed in one place and the Gherkin stays business language.
 
-**Common steps, driven by a page registry.** `pages/index.ts` maps the names
+**Organised by module.** Everything about a module lives under
+`cypress/e2e/<module>/`: its page objects in `pages/`, its features in
+`tests/`. Adding or removing a module touches one folder.
+
+**A spec file per feature.** Each `.feature` has a step file with the same
+name beside it (`login.feature` + `login.ts`). The preprocessor loads a
+feature's own spec file plus `support/step_definitions/`, and nothing else, so a
+step written for one feature can't silently be picked up by another. This uses
+the preprocessor's default lookup on purpose: a hand-written
+`cypress/e2e/[filepath].ts` pattern looks right but breaks, because
+`[filepath]` is measured from the folder all features share, which moves as
+modules are added.
+
+**Common steps, driven by a page registry.** `support/pages.ts` maps the names
 features use ("admin login", "home") to page objects. A custom `{page}`
 parameter type turns that name into the page object, so two common steps cover
 every page:
