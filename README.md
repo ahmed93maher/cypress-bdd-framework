@@ -240,7 +240,7 @@ Each run writes `reports/cucumber-report.html` and `reports/cucumber-report.json
 
 1. ~~Setup: app in Docker, Cypress + TypeScript + Cucumber, first feature~~
 2. ~~Components (admin navbar) and a second feature (rooms)~~
-3. API and data: API client, test-data builders, setup through the API
+3. API and data: API client, test-data builders, setup through the API; get a created room's id from the API (not the page), so one create step serves both happy and negative paths and the "tries to create" step goes; delete the recorded rooms once a feature finishes
 4. Coverage: booking, rooms, contact; unhappy paths and Scenario Outlines
 5. CI: GitHub Actions, smoke on push and full suite nightly, report artifacts
 6. Polish: lint rules (including a ban on `cy.wait(ms)`), report screenshot
