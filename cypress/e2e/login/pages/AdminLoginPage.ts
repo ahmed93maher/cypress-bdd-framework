@@ -9,8 +9,11 @@ export class AdminLoginPage extends BasePage {
     submit: "#doLogin",
     error: ".alert-danger[role='alert']",
   };
+  readonly apiWaits = {
+    login: { method: "POST", url: "/ui-api/auth/login" },
+  };
 
-  @waitForRequest("POST", "/ui-api/auth/login")
+  @waitForRequest("login")
   signIn(username: string, password: string): void {
     this.type("username", username);
     this.type("password", password);

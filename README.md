@@ -53,6 +53,7 @@ cypress/
     BasePage.ts             what every page object extends
     Users.ts                singleton holding the credentials a scenario signs in with
     decorators.ts           page-method decorators, e.g. @waitForRequest
+    ApiWait.ts              the shape of one API wait (what to intercept, how long to wait)
     contracts.ts            interfaces BasePage implements: Actionable, Verifiable
   support/
     pages.ts                the page registry: Gherkin names -> page objects
@@ -111,8 +112,11 @@ export class AdminLoginPage extends BasePage {
     password: "#password",
     submit: "#doLogin",
   };
+  readonly apiWaits = {
+    login: { method: "POST", url: "/ui-api/auth/login" },
+  };
 
-  @waitForRequest("POST", "/ui-api/auth/login")
+  @waitForRequest("login")
   signIn(username: string, password: string): void {
     this.type("username", username);
     this.type("password", password);
@@ -121,10 +125,13 @@ export class AdminLoginPage extends BasePage {
 }
 ```
 
-Waiting on network traffic is opt-in, per method, with a decorator from
-`fixtures/decorators.ts`: `@waitForRequest(method, url)` intercepts the
-request before the method runs and waits for it after, so nothing waits a
-fixed time and methods that trigger no request carry no waiting code.
+Waiting on network traffic is opt-in, per method. A page lists the API calls
+it waits for in `apiWaits`, next to `selectors`: each is an `ApiWait`, any
+`cy.intercept` matching option (method, url, query, times ...) plus optional
+`cy.wait` timeouts. A method then names one with the `@waitForRequest("login")`
+decorator, which intercepts before the method runs and waits after. `times`
+defaults to 1, so a method that runs twice waits for its own request each
+time. An unknown wait name fails the type-check.
 
 How to find, clear, type and wait is written once, so changing it (say, to
 add a retry or a log line) changes it for every page. The element lookup is

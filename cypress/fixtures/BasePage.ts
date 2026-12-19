@@ -1,3 +1,4 @@
+import type { ApiWait } from "./ApiWait";
 import type { Actionable, Expected, Verifiable } from "./contracts";
 
 /**
@@ -36,6 +37,13 @@ export abstract class BasePage implements Actionable, Verifiable {
    * below; steps still act through page methods, never on selectors.
    */
   abstract readonly selectors: Record<string, string>;
+
+  /**
+   * The API calls this page's methods wait for, by name (see ApiWait.ts).
+   * Used with `@waitForRequest("name")`; pages with nothing to wait for leave
+   * it empty. Public for the same reason as `selectors`.
+   */
+  readonly apiWaits: Record<string, ApiWait> = {};
 
   // ---- Commands: the Actionable contract (contracts.ts) ----
 
