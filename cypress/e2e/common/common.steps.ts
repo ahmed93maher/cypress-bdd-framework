@@ -1,6 +1,6 @@
 import { Given, When } from "@badeball/cypress-cucumber-preprocessor";
 import { Users } from "../../fixtures/Users";
-import { AdminLoginPage } from "../login/pages/AdminLoginPage";
+import { LoginPage } from "../login/pages/LoginPage";
 import { AdminRoomsPage } from "../rooms/pages/AdminRoomsPage";
 
 /**
@@ -10,7 +10,7 @@ import { AdminRoomsPage } from "../rooms/pages/AdminRoomsPage";
  * A feature's own checks stay in its spec file; a step lives here when it is
  * not about one feature but something many features need to do along the way.
  */
-const loginPage = new AdminLoginPage();
+const loginPage = new LoginPage();
 const roomsPage = new AdminRoomsPage();
 const users = Users.Instance;
 

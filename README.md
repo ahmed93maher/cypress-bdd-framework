@@ -43,7 +43,7 @@ cypress/
     common/
       common.steps.ts       generic steps: visiting, signing in, logging out
     login/
-      pages/                the module's page objects (AdminLoginPage.ts)
+      pages/                the module's page objects (LoginPage.ts)
       tests/
         login.feature       the scenarios
         login.ts            its spec file: steps only this feature uses
@@ -89,7 +89,7 @@ admin", "Then user sees the error ..."), not "I ...", so a scenario reads as a
 description of behaviour rather than a script.
 
 **Each spec file creates its own pages.** A feature's spec file imports and
-creates the page objects it uses (`const loginPage = new AdminLoginPage()`),
+creates the page objects it uses (`const loginPage = new LoginPage()`),
 so following a step to its page is one import away, with no shared registry
 in between. Generic steps that many features need along the way (visiting the
 login page, signing in, logging out) live in `e2e/common/common.steps.ts`; a
@@ -110,7 +110,7 @@ their selectors and build their methods from those:
 ```ts
 const loginRequest: ApiWait = { method: "POST", url: "/ui-api/auth/login" };
 
-export class AdminLoginPage extends BasePage {
+export class LoginPage extends BasePage {
   protected readonly path = "/admin";
   protected readonly selectors = {
     username: "#username",

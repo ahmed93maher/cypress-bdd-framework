@@ -4,7 +4,7 @@ import { waitForRequest } from "../../../fixtures/decorators";
 
 const loginRequest: ApiWait = { method: "POST", url: "/ui-api/auth/login" };
 
-export class AdminLoginPage extends BasePage {
+export class LoginPage extends BasePage {
   protected readonly path = "/admin";
   protected readonly selectors = {
     username: "#username",

@@ -1,7 +1,7 @@
 import { Then } from "@badeball/cypress-cucumber-preprocessor";
 import { HomePage } from "../../home/pages/HomePage";
 import { AdminRoomsPage } from "../../rooms/pages/AdminRoomsPage";
-import { AdminLoginPage } from "../pages/AdminLoginPage";
+import { LoginPage } from "../pages/LoginPage";
 
 // The spec file for login.feature: steps only this feature uses.
 // Loaded automatically because it shares the feature's name and folder.
@@ -10,7 +10,7 @@ import { AdminLoginPage } from "../pages/AdminLoginPage";
 //
 // Steps stay thin: each one is a call or two on a page object, with no
 // Cypress commands. Selectors live in the pages; Cypress lives in BasePage.
-const loginPage = new AdminLoginPage();
+const loginPage = new LoginPage();
 const roomsPage = new AdminRoomsPage();
 const homePage = new HomePage();
 
