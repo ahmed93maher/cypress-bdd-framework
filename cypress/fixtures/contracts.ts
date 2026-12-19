@@ -1,23 +1,30 @@
 /**
- * Contracts: what a page must be able to do, with no code. BasePage implements
- * them, so a missing or mistyped method fails the type-check.
+ * Contracts: what pages and components must be able to do, with no code.
+ * BaseComponent and BasePage implement them, so a missing or mistyped method
+ * fails the type-check.
  *
- * They follow Command-Query Separation: commands (Actionable) change the page,
- * checks (Verifiable) only look at it. Both return nothing.
+ * They follow Command-Query Separation: commands (Actionable, Navigable)
+ * change the page, checks (Verifiable) only look at it. All return nothing.
  *
- * Every method takes the selector itself, read from the page's map:
+ * Every method takes the selector itself, read from the class's map:
  * `this.click(this.selectors.logout)`.
  */
 
-/** Commands: everything that changes the page. */
+/** Commands on elements: everything that changes what is on the page. */
 export interface Actionable {
-  /** Open the page at its path. */
-  visit(): void;
-
-  /** Replace a field's value: find it, clear it, type into it. */
+  /** Replace a field's value: find it, clear it, type into it (empty: just clear). */
   type(selector: string, value: string): void;
 
   click(selector: string): void;
+
+  /** Choose an option of a <select> by its value or visible label. */
+  select(selector: string, option: string): void;
+}
+
+/** Navigation: only pages have an address to go to. */
+export interface Navigable {
+  /** Open the page at its path. */
+  visit(): void;
 }
 
 /** What an assertion compares against: nothing, a value, or a value and a match. */

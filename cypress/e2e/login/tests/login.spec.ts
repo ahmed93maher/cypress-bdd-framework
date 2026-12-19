@@ -6,7 +6,7 @@ import { LoginPage } from "../pages/LoginPage";
 // The spec file for login.feature: steps only this feature uses.
 // Loaded automatically because it shares the feature's name and folder.
 // Visiting, signing in and logging out are generic steps
-// (cypress/e2e/common/common.steps.ts).
+// (cypress/e2e/common/common.spec.ts).
 //
 // Steps stay thin: each one is a call or two on a page object, with no
 // Cypress commands. Selectors live in the pages; Cypress lives in BasePage.
@@ -19,7 +19,7 @@ Then("user sees the error {string}", (message: string) => {
 });
 
 Then("user is signed in to the admin panel", () => {
-  roomsPage.assertSignedIn();
+  roomsPage.navbar.assertSignedIn();
 });
 
 Then("user sees the hotel home page", () => {

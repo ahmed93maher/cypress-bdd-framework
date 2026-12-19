@@ -1,7 +1,7 @@
 {
   "stepDefinitions": [
-    "cypress/e2e/**/[filepath].ts",
-    "cypress/e2e/common/**/*.ts"
+    "cypress/e2e/**/[filepath].spec.ts",
+    "cypress/e2e/common/**/*.spec.ts"
   ],
   "html": {
     "enabled": true,

@@ -24,5 +24,5 @@ When("user signs in with username {string}", (username: string) => {
 });
 
 When("user logs out", () => {
-  roomsPage.logOut();
+  roomsPage.navbar.logOut();
 });

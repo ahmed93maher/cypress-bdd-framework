@@ -9,14 +9,14 @@ a guest site, an admin panel, rooms, bookings and messages, backed by real APIs.
 It runs locally in Docker, so every run starts from a clean, known app, never a
 shared demo site someone else has changed.
 
-> **Status:** milestone 1 of 6: framework design and the first feature (admin login).
+> **Status:** milestone 2 of 6: components and a second feature (room management).
 
 ## Framework at a glance
 
 | | What | Why |
 |---|---|---|
-| **Abstraction** | Only the framework layer in `cypress/fixtures/` calls Cypress (`cy.`): `BasePage` for every page action and check, and the `@waitForRequest` decorator for network waits. Pages, step files and features never do. `BasePage` implements two contracts: `Actionable` (visit, type, click) and `Verifiable` (one `assert` for any `.should()` check). | Cypress lives in one layer: an upgrade, a new wait strategy or a logging change happens once, and the contracts make the build fail if `BasePage` drifts. |
-| **Layers** | Feature (Gherkin) -> step -> page object -> `BasePage`. Steps are one line of business intent; pages turn intent into `type` / `click` / `assert` on their own selectors. | Each layer talks only to the next, so a UI change touches one page, and the Gherkin stays readable by non-engineers. |
+| **Abstraction** | Only the framework layer in `cypress/fixtures/` calls Cypress (`cy.`): `BaseComponent` for every action and check, `BasePage` for navigation, and the `@waitForRequest` decorator for network waits. Pages, components, step files and features never do. The classes implement contracts: `Actionable` (type, click, select), `Navigable` (visit) and `Verifiable` (one `assert` for any `.should()` check). | Cypress lives in one layer: an upgrade, a new wait strategy or a logging change happens once, and the contracts make the build fail if the framework drifts. |
+| **Layers** | Feature (Gherkin) -> step -> page object (and its components) -> `BasePage` / `BaseComponent`. Steps are one line of business intent; pages turn intent into `type` / `click` / `assert` on their own selectors. | Each layer talks only to the next, so a UI change touches one page, and the Gherkin stays readable by non-engineers. |
 | **Singleton** | `Users.Instance` holds the user a scenario signs in as, and the one password every user shares. | One source of truth for test users: features name the user, never a password. |
 | **Decorator** | `@waitForRequest(loginRequest)` on a page method, with `loginRequest` a typed `ApiWait` object. | Waits on the real API call instead of a fixed delay, and keeps waiting code out of the method itself. |
 
@@ -50,20 +50,25 @@ npm run typecheck
 cypress/
   e2e/                      one folder per module under test
     common/
-      common.steps.ts       generic steps: visiting, signing in, logging out
+      common.spec.ts        generic steps: visiting, signing in, logging out
+      components/
+        AdminNavbar.ts      UI shared by many pages (logout, signed-in check)
     login/
       pages/                the module's page objects (LoginPage.ts)
       tests/
         login.feature       the scenarios
-        login.ts            its spec file: steps only this feature uses
-    rooms/pages/            RoomsPage.ts
+        login.spec.ts       its spec file: steps only this feature uses
+    rooms/
+      pages/                RoomsPage.ts (holds an AdminNavbar)
+      tests/                rooms.feature + rooms.spec.ts
     home/pages/             HomePage.ts
   fixtures/
-    BasePage.ts             what every page object extends
+    BaseComponent.ts        selectors + type / click / select / assert: the one class that touches elements
+    BasePage.ts             a component with an address: adds path + visit
     Users.ts                singleton: the username to sign in as, and the shared password
     decorators.ts           page-method decorators, e.g. @waitForRequest
     ApiWait.ts              the model for one API call a page waits for
-    contracts.ts            interfaces BasePage implements: Actionable, Verifiable
+    contracts.ts            Actionable, Navigable, Verifiable
   support/
     e2e.ts                  global hooks
 docker-compose.yml          the app (pinned images) and the Cypress runner
@@ -80,11 +85,11 @@ a UI change is fixed in one place and the Gherkin stays business language.
 `tests/`. Adding or removing a module touches one folder.
 
 **A spec file per feature.** Each `.feature` has a step file with the same
-name beside it (`login.feature` + `login.ts`). The preprocessor loads a
+name beside it (`login.feature` + `login.spec.ts`). The preprocessor loads a
 feature's own spec file plus `e2e/common/`, and nothing else, so a step written
 for one feature can't silently be picked up by another. The lookup
-(`.cypress-cucumber-preprocessorrc.json`) is `cypress/e2e/**/[filepath].ts`, not
-`cypress/e2e/[filepath].ts`: `[filepath]` is measured from the folder all
+(`.cypress-cucumber-preprocessorrc.json`) is `cypress/e2e/**/[filepath].spec.ts`, not
+`cypress/e2e/[filepath].spec.ts`: `[filepath]` is measured from the folder all
 features share, which moves as modules are added, and the `**` absorbs that.
 
 **One behaviour per scenario, titled by its path.** Each scenario checks one
@@ -101,7 +106,7 @@ reads as a description of behaviour rather than a script.
 creates the page objects it uses (`const loginPage = new LoginPage()`),
 so following a step to its page is one import away, with no shared registry
 in between. Generic steps that many features need along the way (visiting the
-login page, signing in, logging out) live in `e2e/common/common.steps.ts`; a
+login page, signing in, logging out) live in `e2e/common/common.spec.ts`; a
 feature's own checks stay in its spec file.
 
 **Outcomes are checked on what the user sees, not on the URL.** There is no
@@ -112,9 +117,10 @@ There is no separate "wait until the page is ready" either: `cy.visit()` waits
 for the page to load, and every action and assertion retries until its element
 is there.
 
-**Pages contain no Cypress commands.** `BasePage` owns every way a page
-touches the browser: `visit`, `type`, `click` and `assert`. Pages declare
-their selectors and build their methods from those:
+**Pages contain no Cypress commands.** `BaseComponent` owns every way a page
+or component touches an element: `type`, `click`, `select` and `assert`;
+`BasePage` adds `visit`. Pages declare their selectors and build their methods
+from those:
 
 ```ts
 const loginRequest: ApiWait = { method: "POST", url: "/ui-api/auth/login" };
@@ -148,20 +154,21 @@ decorator runs while the class is being defined, before `this` exists.)
 
 How to find, clear, type and wait is written once, so changing it (say, to
 add a retry or a log line) changes it for every page. The element lookup is
-private to `BasePage`, so a page can't chain Cypress onto an element even by
+private to `BaseComponent`, so a page can't chain Cypress onto an element even by
 accident. Selectors are plain strings matched by attribute or structure, never
-by visible text. `BasePage` types the map as a protected
+by visible text. `BaseComponent` types the map as a protected
 `Record<string, string>`, and every action takes the selector itself, read
 from the map: `this.click(this.selectors.logout)`. A misspelled name
 (`this.selectors.logot`) or a non-string selector fails the type-check before
 anything runs, and steps can't reach a page's selectors at all.
 
-**BasePage implements contracts.** `fixtures/contracts.ts` holds interfaces
-that say what every page must be able to do, with no code, split by
-Command-Query Separation. `Actionable` is the commands, which change the page:
-`visit`, `type`, `click`. `Verifiable` is the checks, which only look at it.
-`BasePage implements Actionable, Verifiable`, so removing or hiding one of them
-fails the build. Interfaces can only describe public methods, so these are
+**The framework implements contracts.** `fixtures/contracts.ts` holds
+interfaces that say what pages and components must be able to do, with no
+code, split by Command-Query Separation. `Actionable` (type, click, select) and
+`Navigable` (visit) are the commands, which change the page; `Verifiable` is
+the checks, which only look at it. `BaseComponent implements Actionable,
+Verifiable` and `BasePage implements Navigable`, so removing or hiding one of
+them fails the build. Interfaces can only describe public methods, so these are
 public; steps still call business methods like `signIn()` by convention, and
 since `selectors` is protected, a step has no selector to pass them anyway.
 
@@ -180,9 +187,13 @@ passes; reading a value out first and comparing it afterwards would check once
 and flake. Expected values are typed as zero, one or two arguments, matching
 `.should()`, so a stray extra argument fails the type-check.
 
-**A shallow BasePage.** `BasePage` holds only what every page shares: its path
-and how to touch the browser. Pages extend it and nothing
-else; UI shared between pages will become components, not deeper subclasses.
+**Components, by composition.** UI that appears on many pages, like the admin
+navbar, is a component: it extends `BaseComponent` (selectors and actions, no
+address) and a page that shows it holds one as a field,
+`readonly navbar = new AdminNavbar()`, used by steps as
+`roomsPage.navbar.logOut()`. A navbar is not a page and can't be visited, so it
+doesn't extend `BasePage`; and a page can hold several components. The
+hierarchy stays two levels deep: `BaseComponent` -> `BasePage` -> each page.
 
 **No fixed waits.** Nothing calls `cy.wait(ms)`. Actions wait on the network
 request they trigger (the `@waitForRequest` decorator), and every action or
@@ -219,7 +230,7 @@ Each run writes `reports/cucumber-report.html` and `reports/cucumber-report.json
 ## Roadmap
 
 1. ~~Setup: app in Docker, Cypress + TypeScript + Cucumber, first feature~~
-2. Base layer: components (navbar, forms), shared scenario state
+2. ~~Components (admin navbar) and a second feature (rooms)~~
 3. API and data: API client, test-data builders, setup through the API
 4. Coverage: booking, rooms, contact; unhappy paths and Scenario Outlines
 5. CI: GitHub Actions, smoke on push and full suite nightly, report artifacts
