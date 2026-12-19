@@ -190,8 +190,10 @@ assertion retries until its element is there.
 
 **The app is pinned and health-checked.** Images are pinned by digest, so an
 upstream release can't change the app under the suite. The runner starts only
-once a real admin login works end to end. Without that check, tests race a
-half-booted Java backend: the classic cold-start flake.
+once a real admin login works end to end and the admin page has been served
+once. Without the first, tests race a half-booted Java backend; without the
+second, whichever test runs first pays the front end's first-render cost
+(about 20 seconds here), the classic "only the first test is slow or flaky".
 
 **Known app errors are named, not swallowed.** Cypress fails a test on any
 uncaught app error. The app throws one known, recoverable React hydration error

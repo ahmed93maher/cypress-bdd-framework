@@ -34,7 +34,8 @@ services:
     ports:
       - "8080:3003"
     # Healthy only when a real admin login works end to end (front end -> auth
-    # service), so tests never start against a half-booted app.
+    # service) and the admin page has been served once, so tests never start
+    # against a half-booted backend or pay the front end's first-render cost.
     healthcheck:
       test:
         - CMD
@@ -44,6 +45,7 @@ services:
           fetch('http://127.0.0.1:3003/ui-api/auth/login', {method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({username: 'admin', password: 'password'})})
+          .then(r => r.ok ? fetch('http://127.0.0.1:3003/admin') : Promise.reject())
           .then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))
       interval: 5s
       timeout: 10s
