@@ -1,17 +1,15 @@
-import { BasePage } from "../../../fixtures/BasePage";
+import { BasePage, type Selectors } from "../../../fixtures/BasePage";
 
-export class AdminRoomsPage extends BasePage {
+const selectors = {
+  logout: { css: "nav button", text: "Logout" },
+} satisfies Selectors;
+
+export class AdminRoomsPage extends BasePage<typeof selectors> {
   protected readonly path = "/admin/rooms";
-
-  private readonly selectors = {
-    logout: "nav button.btn-outline-danger",
-  };
-
-  protected readyIndicator() {
-    return cy.get(this.selectors.logout);
-  }
+  protected readonly selectors = selectors;
+  protected readonly readyElement = "logout";
 
   logOut(): void {
-    cy.get(this.selectors.logout).should("have.text", "Logout").click();
+    this.el("logout").click();
   }
 }

@@ -1,30 +1,28 @@
-import { BasePage } from "../../../fixtures/BasePage";
+import { BasePage, type Selectors } from "../../../fixtures/BasePage";
 
-export class AdminLoginPage extends BasePage {
+const selectors = {
+  username: "#username",
+  password: "#password",
+  submit: "#doLogin",
+  error: ".alert-danger[role='alert']",
+} satisfies Selectors;
+
+export class AdminLoginPage extends BasePage<typeof selectors> {
   protected readonly path = "/admin";
-
-  private readonly selectors = {
-    username: "#username",
-    password: "#password",
-    submit: "#doLogin",
-    error: ".alert-danger[role='alert']",
-  };
-
-  protected readyIndicator() {
-    return cy.get(this.selectors.submit);
-  }
+  protected readonly selectors = selectors;
+  protected readonly readyElement = "submit";
 
   signIn(username: string, password: string): this {
     // Wait on the login request itself instead of a fixed delay.
     cy.intercept("POST", "/ui-api/auth/login").as("login");
-    cy.get(this.selectors.username).clear().type(username);
-    cy.get(this.selectors.password).clear().type(password, { log: false });
-    cy.get(this.selectors.submit).click();
+    this.el("username").clear().type(username);
+    this.el("password").clear().type(password, { log: false });
+    this.el("submit").click();
     cy.wait("@login");
     return this;
   }
 
   errorMessage() {
-    return cy.get(this.selectors.error);
+    return this.el("error");
   }
 }

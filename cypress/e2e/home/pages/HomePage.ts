@@ -1,14 +1,12 @@
-import { BasePage } from "../../../fixtures/BasePage";
+import { BasePage, type Selectors } from "../../../fixtures/BasePage";
+
+const selectors = {
+  welcome: { css: "h1", text: "Welcome to" },
+} satisfies Selectors;
 
 /** The guest-facing front page. */
-export class HomePage extends BasePage {
+export class HomePage extends BasePage<typeof selectors> {
   protected readonly path = "/";
-
-  private readonly selectors = {
-    welcome: "h1",
-  };
-
-  protected readyIndicator() {
-    return cy.contains(this.selectors.welcome, "Welcome to");
-  }
+  protected readonly selectors = selectors;
+  protected readonly readyElement = "welcome";
 }

@@ -92,6 +92,29 @@ at the typo, not a failure somewhere inside the run. Given and Then use
 different wording ("I am on" / "I should be on") because Cucumber shares one
 step namespace across keywords: one sentence can't both navigate and assert.
 
+**One selector contract for every page.** `BasePage` defines it, and every
+page follows it:
+
+```ts
+const selectors = {
+  username: "#username",                       // a CSS selector
+  logout: { css: "nav button", text: "Logout" }, // or CSS + the text it must contain
+} satisfies Selectors;
+
+export class AdminLoginPage extends BasePage<typeof selectors> {
+  protected readonly path = "/admin";
+  protected readonly selectors = selectors;
+  protected readonly readyElement = "submit";   // proves the page is usable
+
+  signIn(...) { this.el("username").type(...); }  // never cy.get(...)
+}
+```
+
+All selectors sit in one map at the top of the file, and elements are reached
+only through `this.el("name")`. The map's keys become a type, so a misspelled
+name (`this.el("usrname")`), a wrong `readyElement` or a page with no selectors
+fails the type-check before anything runs.
+
 **A shallow BasePage.** `BasePage` holds only what every page shares: its path
 and how to tell it has loaded (`readyIndicator`). Pages extend it and nothing
 else; UI shared between pages will become components, not deeper subclasses.
