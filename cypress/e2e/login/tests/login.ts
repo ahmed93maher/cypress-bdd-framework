@@ -1,4 +1,5 @@
 import { Then, When } from "@badeball/cypress-cucumber-preprocessor";
+import { Users } from "../../../fixtures/Users";
 import { pages } from "../../../support/pages";
 
 // The spec file for login.feature: steps only this feature uses.
@@ -10,21 +11,18 @@ import { pages } from "../../../support/pages";
 // Selectors and waits live in the pages, never here.
 const loginPage = pages["admin login"];
 const roomsPage = pages["admin rooms"];
+const users = Users.Instance;
 
 When("I sign in as the admin", () => {
-  // Credentials are env values, which Cypress 16 only hands out through cy.env().
-  cy.env<{ ADMIN_USERNAME: string; ADMIN_PASSWORD: string }>([
-    "ADMIN_USERNAME",
-    "ADMIN_PASSWORD",
-  ]).then(({ ADMIN_USERNAME, ADMIN_PASSWORD }) => {
-    loginPage.signIn(ADMIN_USERNAME, ADMIN_PASSWORD);
-  });
+  users.reset();
+  loginPage.signIn(users.username, users.password);
 });
 
 When(
   "I sign in with username {string} and password {string}",
   (username: string, password: string) => {
-    loginPage.signIn(username, password);
+    users.setCredentials(username, password);
+    loginPage.signIn(users.username, users.password);
   },
 );
 

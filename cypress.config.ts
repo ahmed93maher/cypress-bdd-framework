@@ -11,12 +11,6 @@ export default defineConfig({
     viewportWidth: 1280,
     viewportHeight: 800,
     video: false,
-    env: {
-      // The app's public demo credentials, documented in its README.
-      // Override with CYPRESS_ADMIN_USERNAME / CYPRESS_ADMIN_PASSWORD.
-      ADMIN_USERNAME: "admin",
-      ADMIN_PASSWORD: "password",
-    },
     async setupNodeEvents(on, config) {
       // Registers the Cucumber plugin (tags, reports) before the bundler.
       await addCucumberPreprocessorPlugin(on, config);

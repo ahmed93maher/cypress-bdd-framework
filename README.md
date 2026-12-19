@@ -51,6 +51,7 @@ cypress/
     home/pages/             HomePage.ts
   fixtures/
     BasePage.ts             what every page object extends
+    Users.ts                singleton holding the credentials a scenario signs in with
   support/
     pages.ts                the page registry: Gherkin names -> page objects
     e2e.ts                  global hooks
@@ -113,10 +114,13 @@ reason written down, and still fails on anything else.
 (`@admin`, `@login`). CI will run smoke on every push and the full suite
 nightly.
 
-**Credentials are config, not code.** The admin login is the app's public demo
-account, set in `cypress.config.ts` and overridable with
-`CYPRESS_ADMIN_USERNAME` / `CYPRESS_ADMIN_PASSWORD`. Under Cypress 16 these are
-read with `cy.env()`, which keeps them out of the browser until a step asks.
+**One Users singleton for credentials.** `Users.Instance` holds the username
+and password a scenario signs in with, starting on the app's admin account (its
+public demo login). A step can switch with `setCredentials()`, and later steps
+in that scenario see the change. A `Before` hook in `common.steps.ts` resets it
+to the admin account before every scenario: module state survives between
+scenarios in one spec file, so without the reset one scenario's user would leak
+into the next.
 
 ## Reports
 
