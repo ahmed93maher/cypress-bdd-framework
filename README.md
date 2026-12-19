@@ -40,6 +40,8 @@ npm run typecheck
 ```
 cypress/
   e2e/                      one folder per module under test
+    common/
+      common.steps.ts       steps shared by every feature
     login/
       pages/                the module's page objects (AdminLoginPage.ts)
       tests/
@@ -51,8 +53,6 @@ cypress/
     BasePage.ts             what every page object extends
   support/
     pages.ts                the page registry: Gherkin names -> page objects
-    step_definitions/
-      common.steps.ts       steps shared by every feature
     e2e.ts                  global hooks
 docker-compose.yml          the app (pinned images) and the Cypress runner
 ```
@@ -69,12 +69,11 @@ a UI change is fixed in one place and the Gherkin stays business language.
 
 **A spec file per feature.** Each `.feature` has a step file with the same
 name beside it (`login.feature` + `login.ts`). The preprocessor loads a
-feature's own spec file plus `support/step_definitions/`, and nothing else, so a
-step written for one feature can't silently be picked up by another. This uses
-the preprocessor's default lookup on purpose: a hand-written
-`cypress/e2e/[filepath].ts` pattern looks right but breaks, because
-`[filepath]` is measured from the folder all features share, which moves as
-modules are added.
+feature's own spec file plus `e2e/common/`, and nothing else, so a step written
+for one feature can't silently be picked up by another. The lookup
+(`.cypress-cucumber-preprocessorrc.json`) is `cypress/e2e/**/[filepath].ts`, not
+`cypress/e2e/[filepath].ts`: `[filepath]` is measured from the folder all
+features share, which moves as modules are added, and the `**` absorbs that.
 
 **Common steps, driven by a page registry.** `support/pages.ts` maps the names
 features use ("admin login", "home") to page objects. A custom `{page}`

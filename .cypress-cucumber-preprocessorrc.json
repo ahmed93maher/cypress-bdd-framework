@@ -1,4 +1,8 @@
 {
+  "stepDefinitions": [
+    "cypress/e2e/**/[filepath].ts",
+    "cypress/e2e/common/**/*.ts"
+  ],
   "html": {
     "enabled": true,
     "output": "reports/cucumber-report.html"

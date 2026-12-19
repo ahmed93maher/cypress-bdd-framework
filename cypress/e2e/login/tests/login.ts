@@ -4,7 +4,7 @@ import { pages } from "../../../support/pages";
 // The spec file for login.feature: steps only this feature uses.
 // Loaded automatically because it shares the feature's name and folder.
 // Navigation and "which page am I on" are common steps
-// (cypress/support/step_definitions/common.steps.ts).
+// (cypress/e2e/common/common.steps.ts).
 //
 // Steps stay thin: each one is a call or two on a page object.
 // Selectors and waits live in the pages, never here.

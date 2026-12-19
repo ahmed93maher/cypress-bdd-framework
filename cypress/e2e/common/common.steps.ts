@@ -4,7 +4,7 @@ import {
   Then,
 } from "@badeball/cypress-cucumber-preprocessor";
 import type { BasePage } from "../../fixtures/BasePage";
-import { pages, type PageName } from "../pages";
+import { pages, type PageName } from "../../support/pages";
 
 /**
  * Steps shared by every feature. Anything page-specific belongs in that
