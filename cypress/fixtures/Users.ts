@@ -2,11 +2,9 @@
  * The credentials a scenario signs in with: one shared instance (a singleton).
  *
  * Starts on the app's admin account. A step can switch to other credentials
- * with setCredentials(); every later step in the same scenario then sees them.
- * reset() puts the admin account back. It runs before every scenario
- * (cypress/e2e/common/common.steps.ts), because module state survives between
- * scenarios in the same spec file and one scenario's user must not leak into
- * the next.
+ * with setCredentials(); every later step sees them, including later scenarios
+ * in the same spec file, since the instance lives as long as the spec does.
+ * reset() puts the admin account back.
  */
 export class Users {
   // The app's public demo account, documented in its README.
