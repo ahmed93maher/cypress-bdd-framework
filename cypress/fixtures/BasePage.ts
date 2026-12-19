@@ -15,10 +15,10 @@ import type { Actionable, Expected, Verifiable } from "./contracts";
  *      they are public: page methods like signIn() are what steps should call,
  *      by convention.
  *
- * Every method takes a selector *name*, typed as `keyof this["selectors"]`:
- * the keys of the page's own map. Pages write a plain object, and
- * `this.type("usrname", ...)` is still a compile error, not a failure halfway
- * through a run.
+ * Every method takes the selector itself, read from the page's map:
+ * `this.click(this.selectors.logout)`. A misspelled name
+ * (`this.selectors.logot`) is a compile error, not a failure halfway through
+ * a run.
  *
  * No "page is ready" step of its own: cy.visit() waits for the page to load,
  * and every action and assertion retries until its element is there.
@@ -30,12 +30,8 @@ export abstract class BasePage implements Actionable, Verifiable {
   /** Path relative to baseUrl, e.g. "/admin". */
   protected abstract readonly path: string;
 
-  /**
-   * Every element this page object uses: name -> selector string.
-   * Public (read-only) only so TypeScript can read its keys for the methods
-   * below; steps still act through page methods, never on selectors.
-   */
-  abstract readonly selectors: Record<string, string>;
+  /** Every element this page object uses: name -> selector string. */
+  protected abstract readonly selectors: Record<string, string>;
 
   // ---- Commands: the Actionable contract (contracts.ts) ----
 
@@ -44,25 +40,25 @@ export abstract class BasePage implements Actionable, Verifiable {
   }
 
   /** Replace the field's value: find it, clear it, type into it. */
-  type(name: keyof this["selectors"] & string, value: string): void {
-    this.getElement(name).clear().type(value);
+  type(selector: string, value: string): void {
+    this.getElement(selector).clear().type(value);
   }
 
-  click(name: keyof this["selectors"] & string): void {
-    this.getElement(name).click();
+  click(selector: string): void {
+    this.getElement(selector).click();
   }
 
   // ---- Checks: the Verifiable contract (contracts.ts) ----
 
   /** Any `.should()` assertion on the named element, retried by Cypress. */
-  assert(name: keyof this["selectors"] & string, assertion: string, ...expected: Expected): void {
-    this.getElement(name).should(assertion, ...expected);
+  assert(selector: string, assertion: string, ...expected: Expected): void {
+    this.getElement(selector).should(assertion, ...expected);
   }
 
   // ---- The one place an element is looked up ----
 
   /** Private: pages never chain Cypress commands onto an element. */
-  private getElement(name: keyof this["selectors"] & string): Cypress.Chainable<JQuery<HTMLElement>> {
-    return cy.get(this.selectors[name]);
+  private getElement(selector: string): Cypress.Chainable<JQuery<HTMLElement>> {
+    return cy.get(selector);
   }
 }

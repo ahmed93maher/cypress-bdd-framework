@@ -6,7 +6,7 @@ const loginRequest: ApiWait = { method: "POST", url: "/ui-api/auth/login" };
 
 export class AdminLoginPage extends BasePage {
   protected readonly path = "/admin";
-  readonly selectors = {
+  protected readonly selectors = {
     username: "#username",
     password: "#password",
     submit: "#doLogin",
@@ -15,17 +15,17 @@ export class AdminLoginPage extends BasePage {
 
   @waitForRequest(loginRequest)
   signIn(username: string, password: string): void {
-    this.type("username", username);
-    this.type("password", password);
-    this.click("submit");
+    this.type(this.selectors.username, username);
+    this.type(this.selectors.password, password);
+    this.click(this.selectors.submit);
   }
 
   assertFormShown(): void {
-    this.assert("submit", "be.visible");
+    this.assert(this.selectors.submit, "be.visible");
   }
 
   assertError(message: string): void {
-    this.assert("error", "be.visible");
-    this.assert("error", "contain.text", message);
+    this.assert(this.selectors.error, "be.visible");
+    this.assert(this.selectors.error, "contain.text", message);
   }
 }

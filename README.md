@@ -105,7 +105,7 @@ const loginRequest: ApiWait = { method: "POST", url: "/ui-api/auth/login" };
 
 export class AdminLoginPage extends BasePage {
   protected readonly path = "/admin";
-  readonly selectors = {
+  protected readonly selectors = {
     username: "#username",
     password: "#password",
     submit: "#doLogin",
@@ -113,9 +113,9 @@ export class AdminLoginPage extends BasePage {
 
   @waitForRequest(loginRequest)
   signIn(username: string, password: string): void {
-    this.type("username", username);
-    this.type("password", password);
-    this.click("submit");
+    this.type(this.selectors.username, username);
+    this.type(this.selectors.password, password);
+    this.click(this.selectors.submit);
   }
 }
 ```
@@ -134,12 +134,11 @@ How to find, clear, type and wait is written once, so changing it (say, to
 add a retry or a log line) changes it for every page. The element lookup is
 private to `BasePage`, so a page can't chain Cypress onto an element even by
 accident. Selectors are plain strings matched by attribute or structure, never
-by visible text. `BasePage` types the map as `Record<string, string>`, and
-every action takes a selector *name* typed as `keyof this["selectors"]`, the
-keys of the page's own map. So a non-string selector,
-`this.type("usrname", ...)` fails the type-check
-before anything runs. (`selectors` is public `readonly` only because
-TypeScript can't read the keys of a protected member through `this`.)
+by visible text. `BasePage` types the map as a protected
+`Record<string, string>`, and every action takes the selector itself, read
+from the map: `this.click(this.selectors.logout)`. A misspelled name
+(`this.selectors.logot`) or a non-string selector fails the type-check before
+anything runs, and steps can't reach a page's selectors at all.
 
 **BasePage implements contracts.** `fixtures/contracts.ts` holds interfaces
 that say what every page must be able to do, with no code, split by
@@ -147,16 +146,16 @@ Command-Query Separation. `Actionable` is the commands, which change the page:
 `visit`, `type`, `click`. `Verifiable` is the checks, which only look at it.
 `BasePage implements Actionable, Verifiable`, so removing or hiding one of them
 fails the build. Interfaces can only describe public methods, so these are
-public; steps still call business methods like `signIn()` by convention, and a
-direct `loginPage.type("usrname", ...)` still fails on the selector name.
+public; steps still call business methods like `signIn()` by convention, and
+since `selectors` is protected, a step has no selector to pass them anyway.
 
 **One assert for every check.** Instead of a method per assertion,
 `Verifiable` has one, which forwards to Cypress's `.should()`:
 
 ```ts
-this.assert("error", "contain.text", "Invalid credentials");
-this.assert("submit", "be.disabled");
-this.assert("username", "have.attr", "placeholder", "Enter username");
+this.assert(this.selectors.error, "contain.text", "Invalid credentials");
+this.assert(this.selectors.submit, "be.disabled");
+this.assert(this.selectors.username, "have.attr", "placeholder", "Enter username");
 ```
 
 Any chainer `.should()` accepts works, with no new code per assertion. The
