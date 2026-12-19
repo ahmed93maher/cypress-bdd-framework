@@ -1,0 +1,23 @@
+{
+  "name": "cypress-bdd-framework",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Cypress + Cucumber (Gherkin) test framework for a hotel booking app, in TypeScript.",
+  "license": "MIT",
+  "scripts": {
+    "app:up": "docker compose up -d",
+    "app:down": "docker compose down",
+    "cy:open": "cypress open --e2e",
+    "test": "cypress run --e2e",
+    "test:smoke": "cypress run --e2e --expose tags=@smoke",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "^28.0.1",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
+    "@types/node": "^26.6.12",
+    "cypress": "^16.6.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

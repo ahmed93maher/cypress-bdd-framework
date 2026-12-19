@@ -1,0 +1,11 @@
+{
+  "stepDefinitions": "cypress/support/steps/**/*.ts",
+  "html": {
+    "enabled": true,
+    "output": "reports/cucumber-report.html"
+  },
+  "json": {
+    "enabled": true,
+    "output": "reports/cucumber-report.json"
+  }
+}
