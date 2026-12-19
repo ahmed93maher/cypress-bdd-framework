@@ -8,12 +8,13 @@ Feature: Admin login
     Given I am on the admin login page
 
   @smoke
-  Scenario: Owner signs in with valid credentials
+  Scenario: Owner signs in and out
     When I sign in as the admin
-    Then I see the rooms page
-    And I can log out
+    Then I should be on the admin rooms page
+    When I log out
+    Then I should be on the home page
 
   Scenario: Sign-in is refused with a wrong password
     When I sign in with username "admin" and password "not-the-password"
     Then I see the error "Invalid credentials"
-    And I am still on the login page
+    And I should be on the admin login page

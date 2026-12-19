@@ -41,8 +41,8 @@ npm run typecheck
 cypress/
   e2e/                  .feature files, one folder per module (admin/, booking/ ...)
   support/
-    pages/              BasePage and one page object per page
-    steps/              step definitions: thin, call page objects only
+    pages/              BasePage, one page object per page, and index.ts: the page registry
+    steps/              common.steps.ts (shared by every feature) + one steps file per feature
     e2e.ts              global hooks
 docker-compose.yml      the app (pinned images) and the Cypress runner
 ```
@@ -52,6 +52,22 @@ docker-compose.yml      the app (pinned images) and the Cypress runner
 **Thin steps, fat pages.** A step definition is one or two calls on a page
 object. Selectors, waits and the mechanics of a page live in the page object, so
 a UI change is fixed in one place and the Gherkin stays business language.
+
+**Common steps, driven by a page registry.** `pages/index.ts` maps the names
+features use ("admin login", "home") to page objects. A custom `{page}`
+parameter type turns that name into the page object, so two common steps cover
+every page:
+
+```gherkin
+Given I am on the admin login page      # visits it and waits until it is usable
+Then I should be on the admin rooms page   # checks the URL and that it loaded
+```
+
+A new page works in Gherkin as soon as it is registered. A misspelled name
+doesn't match the parameter type, so Cucumber reports a missing step pointing
+at the typo, not a failure somewhere inside the run. Given and Then use
+different wording ("I am on" / "I should be on") because Cucumber shares one
+step namespace across keywords: one sentence can't both navigate and assert.
 
 **A shallow BasePage.** `BasePage` holds only what every page shares: its path
 and how to tell it has loaded (`readyIndicator`). Pages extend it and nothing
