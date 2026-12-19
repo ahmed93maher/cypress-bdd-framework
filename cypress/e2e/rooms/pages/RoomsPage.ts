@@ -1,6 +1,6 @@
 import { BasePage } from "../../../fixtures/BasePage";
 
-export class AdminRoomsPage extends BasePage {
+export class RoomsPage extends BasePage {
   protected readonly path = "/admin/rooms";
   protected readonly selectors = {
     // The only button in the navbar's right-hand menu.

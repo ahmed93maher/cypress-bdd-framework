@@ -47,7 +47,7 @@ cypress/
       tests/
         login.feature       the scenarios
         login.ts            its spec file: steps only this feature uses
-    rooms/pages/            AdminRoomsPage.ts
+    rooms/pages/            RoomsPage.ts
     home/pages/             HomePage.ts
   fixtures/
     BasePage.ts             what every page object extends

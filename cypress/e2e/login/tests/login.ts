@@ -1,6 +1,6 @@
 import { Then } from "@badeball/cypress-cucumber-preprocessor";
 import { HomePage } from "../../home/pages/HomePage";
-import { AdminRoomsPage } from "../../rooms/pages/AdminRoomsPage";
+import { RoomsPage } from "../../rooms/pages/RoomsPage";
 import { LoginPage } from "../pages/LoginPage";
 
 // The spec file for login.feature: steps only this feature uses.
@@ -11,7 +11,7 @@ import { LoginPage } from "../pages/LoginPage";
 // Steps stay thin: each one is a call or two on a page object, with no
 // Cypress commands. Selectors live in the pages; Cypress lives in BasePage.
 const loginPage = new LoginPage();
-const roomsPage = new AdminRoomsPage();
+const roomsPage = new RoomsPage();
 const homePage = new HomePage();
 
 Then("user sees the error {string}", (message: string) => {
