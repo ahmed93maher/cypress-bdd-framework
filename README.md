@@ -41,7 +41,7 @@ npm run typecheck
 cypress/
   e2e/                      one folder per module under test
     common/
-      common.steps.ts       steps shared by every feature
+      common.steps.ts       steps shared by more than one feature (none yet)
     login/
       pages/                the module's page objects (AdminLoginPage.ts)
       tests/
@@ -56,7 +56,6 @@ cypress/
     ApiWait.ts              the model for one API call a page waits for
     contracts.ts            interfaces BasePage implements: Actionable, Verifiable
   support/
-    pages.ts                the page registry: Gherkin names -> page objects
     e2e.ts                  global hooks
 docker-compose.yml          the app (pinned images) and the Cypress runner
 ```
@@ -79,18 +78,10 @@ for one feature can't silently be picked up by another. The lookup
 `cypress/e2e/[filepath].ts`: `[filepath]` is measured from the folder all
 features share, which moves as modules are added, and the `**` absorbs that.
 
-**Common steps, driven by a page registry.** `support/pages.ts` maps the names
-features use ("admin login", "home") to page objects. A custom `{page}`
-parameter type turns that name into the page object, so one common step
-opens any page:
-
-```gherkin
-Given I am on the admin login page
-```
-
-A new page works in Gherkin as soon as it is registered. A misspelled name
-doesn't match the parameter type, so Cucumber reports a missing step pointing
-at the typo, not a failure somewhere inside the run.
+**Each spec file creates its own pages.** A feature's spec file imports and
+creates the page objects it uses (`const loginPage = new AdminLoginPage()`),
+so following a step to its page is one import away, with no shared registry
+in between. A step moves to `e2e/common/` only once a second feature needs it.
 
 **Outcomes are checked on what the user sees, not on the URL.** There is no
 generic "I should be on the X page" step. A scenario ends on a check that

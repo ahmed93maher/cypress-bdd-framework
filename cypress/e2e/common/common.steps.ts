@@ -1,26 +1,8 @@
-import { defineParameterType, Given } from "@badeball/cypress-cucumber-preprocessor";
-import type { BasePage } from "../../fixtures/BasePage";
-import { pages, type PageName } from "../../support/pages";
-
 /**
- * Steps shared by every feature. Anything page-specific belongs in that
- * feature's own steps file; only steps that work for any page live here.
+ * Steps shared by more than one feature.
+ *
+ * Loaded for every feature (see .cypress-cucumber-preprocessorrc.json). A step
+ * belongs here only once a second feature needs it; until then it lives in
+ * its feature's own spec file. Empty for now: login is the only feature.
  */
-
-// {page} matches any name in the page registry and hands the step the page
-// object itself. An unknown name doesn't match, so Cucumber reports the step
-// as undefined instead of failing somewhere deeper.
-const pageNames = Object.keys(pages)
-  // Longest first, so "admin login" wins over a shorter name it contains.
-  .sort((a, b) => b.length - a.length)
-  .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-
-defineParameterType({
-  name: "page",
-  regexp: new RegExp(pageNames.join("|")),
-  transformer: (name: string): BasePage => pages[name as PageName],
-});
-
-Given("I am on the {page} page", (page: BasePage) => {
-  page.visit();
-});
+export {};
