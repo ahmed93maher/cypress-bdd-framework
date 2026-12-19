@@ -41,7 +41,7 @@ npm run typecheck
 cypress/
   e2e/                      one folder per module under test
     common/
-      common.steps.ts       generic steps: visiting, signing in and out
+      common.steps.ts       generic steps: visiting, signing in, logging out
     login/
       pages/                the module's page objects (AdminLoginPage.ts)
       tests/
@@ -51,7 +51,7 @@ cypress/
     home/pages/             HomePage.ts
   fixtures/
     BasePage.ts             what every page object extends
-    Users.ts                singleton holding the credentials a scenario signs in with
+    Users.ts                singleton: the username to sign in as, and the shared password
     decorators.ts           page-method decorators, e.g. @waitForRequest
     ApiWait.ts              the model for one API call a page waits for
     contracts.ts            interfaces BasePage implements: Actionable, Verifiable
@@ -188,10 +188,13 @@ reason written down, and still fails on anything else.
 (`@admin`, `@login`). CI will run smoke on every push and the full suite
 nightly.
 
-**One Users singleton for credentials.** `Users.Instance` holds the username
-and password to sign in with, starting on the app's admin account (its public
-demo login). A step can switch with `setCredentials()`, and later steps see the
-change; `reset()` returns to the admin account.
+**One Users singleton, one shared password.** `Users.Instance` holds the
+username a scenario signs in as, and the one password every user shares. So
+there is a single sign-in step, and it names only the user:
+
+```gherkin
+When user signs in with username "admin"
+```
 
 ## Reports
 

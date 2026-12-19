@@ -18,18 +18,10 @@ Given("user visits the login page", () => {
   loginPage.visit();
 });
 
-When("user signs in as the admin", () => {
-  users.reset();
+When("user signs in with username {string}", (username: string) => {
+  users.setUsername(username);
   loginPage.signIn(users.username, users.password);
 });
-
-When(
-  "user signs in with username {string} and password {string}",
-  (username: string, password: string) => {
-    users.setCredentials(username, password);
-    loginPage.signIn(users.username, users.password);
-  },
-);
 
 When("user logs out", () => {
   roomsPage.logOut();

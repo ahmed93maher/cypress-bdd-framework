@@ -1,20 +1,19 @@
 /**
- * The credentials a scenario signs in with: one shared instance (a singleton).
+ * The user a scenario signs in as: one shared instance (a singleton).
  *
- * Starts on the app's admin account. A step can switch to other credentials
- * with setCredentials(); every later step sees them, including later scenarios
- * in the same spec file, since the instance lives as long as the spec does.
- * reset() puts the admin account back.
+ * Every user shares one password, kept here, so steps and features only ever
+ * name the user: "When user signs in with username "admin"". A step sets the
+ * username with setUsername(); every later step sees it, including later
+ * scenarios in the same spec file, since the instance lives as long as the
+ * spec does.
  */
 export class Users {
-  // The app's public demo account, documented in its README.
-  private static readonly DEFAULT_USERNAME = "admin";
-  private static readonly DEFAULT_PASSWORD = "password";
+  // The app's public demo password, shared by every user.
+  private static readonly PASSWORD = "password";
 
   private static instance: Users | undefined;
 
-  private _username = Users.DEFAULT_USERNAME;
-  private _password = Users.DEFAULT_PASSWORD;
+  private _username = "";
 
   // Private, so the only way to get a Users is Users.Instance.
   private constructor() {}
@@ -30,16 +29,10 @@ export class Users {
   }
 
   get password(): string {
-    return this._password;
+    return Users.PASSWORD;
   }
 
-  setCredentials(username: string, password: string): void {
+  setUsername(username: string): void {
     this._username = username;
-    this._password = password;
-  }
-
-  /** Back to the admin account. */
-  reset(): void {
-    this.setCredentials(Users.DEFAULT_USERNAME, Users.DEFAULT_PASSWORD);
   }
 }

@@ -9,12 +9,12 @@ Feature: Admin login
 
   @smoke
   Scenario: Owner signs in and out
-    When user signs in as the admin
+    When user signs in with username "admin"
     Then user is signed in to the admin panel
     When user logs out
     Then user sees the hotel home page
 
-  Scenario: Sign-in is refused with a wrong password
-    When user signs in with username "admin" and password "not-the-password"
+  Scenario: Sign-in is refused for an unknown user
+    When user signs in with username "not-a-user"
     Then user sees the error "Invalid credentials"
     And user still sees the login form
