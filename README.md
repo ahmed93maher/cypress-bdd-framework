@@ -53,6 +53,7 @@ cypress/
     BasePage.ts             what every page object extends
     Users.ts                singleton holding the credentials a scenario signs in with
     decorators.ts           page-method decorators, e.g. @waitForRequest
+    contracts.ts            interfaces BasePage implements, e.g. Actionable
   support/
     pages.ts                the page registry: Gherkin names -> page objects
     e2e.ts                  global hooks
@@ -136,6 +137,16 @@ keys of the page's own map. So a non-string selector,
 `this.type("usrname", ...)` fails the type-check
 before anything runs. (`selectors` is public `readonly` only because
 TypeScript can't read the keys of a protected member through `this`.)
+
+**BasePage implements contracts.** `fixtures/contracts.ts` holds interfaces
+that say what every page must be able to do, with no code, split by
+Command-Query Separation. `Actionable` is the commands, which change the page
+and return nothing: `visit`, `type`, `click`. `BasePage implements Actionable`,
+so removing or hiding one of them fails the build. Interfaces can only describe
+public methods, so the commands are public; steps still call business methods
+like `signIn()` by convention, and a direct `loginPage.type("usrname", ...)`
+still fails on the selector name. Queries (reading and checking the page) are
+not a contract yet.
 
 **A shallow BasePage.** `BasePage` holds only what every page shares: its path
 and how to touch the browser. Pages extend it and nothing
