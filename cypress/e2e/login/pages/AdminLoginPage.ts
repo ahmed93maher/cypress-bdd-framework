@@ -1,15 +1,13 @@
-import { BasePage, type Selectors } from "../../../fixtures/BasePage";
+import { BasePage } from "../../../fixtures/BasePage";
 
-const selectors = {
-  username: "#username",
-  password: "#password",
-  submit: "#doLogin",
-  error: ".alert-danger[role='alert']",
-} satisfies Selectors;
-
-export class AdminLoginPage extends BasePage<typeof selectors> {
+export class AdminLoginPage extends BasePage {
   protected readonly path = "/admin";
-  protected readonly selectors = selectors;
+  readonly selectors = {
+    username: "#username",
+    password: "#password",
+    submit: "#doLogin",
+    error: ".alert-danger[role='alert']",
+  };
   protected readonly readyElement = "submit";
 
   signIn(username: string, password: string): this {

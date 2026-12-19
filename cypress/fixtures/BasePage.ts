@@ -1,11 +1,3 @@
-/**
- * A page's selectors: a name for each element the page object uses, mapped to
- * a selector string. Selectors find elements by attribute or structure, never
- * by visible text: text changes with copy edits and translations, and a
- * selector that matches on it breaks with them.
- */
-export type Selectors = Record<string, string>;
-
 /** Options for typing into a field. */
 export interface TypeOptions {
   /** Keep the value out of the Cypress command log (passwords, tokens). */
@@ -17,28 +9,34 @@ export interface TypeOptions {
  * loaded, and every way a page touches the browser.
  *
  * The contract, followed by every page:
- *   1. Declare all selectors in one `selectors` map, typed with `Selectors`.
+ *   1. Declare all selectors in one `selectors` map: name -> selector string,
+ *      matched by attribute or structure, never by visible text.
  *   2. Act and assert only through the methods below (`this.type`,
  *      `this.click`, `this.assertText` ...). Pages contain no Cypress commands:
  *      how to find, clear, type, click and wait lives here, once.
  *   3. Name the element that proves the page is usable in `readyElement`.
  *
- * Every method takes a selector *name* (a key of the page's map), so
- * `this.type("usrname", ...)` is a compile error, not a failure halfway
+ * Every method takes a selector *name*, typed as `keyof this["selectors"]`:
+ * the keys of the page's own map. Pages write a plain object, and
+ * `this.type("usrname", ...)` is still a compile error, not a failure halfway
  * through a run.
  *
  * Kept deliberately shallow. Pages extend this one class and nothing else;
  * UI shared between pages becomes a component, not a deeper subclass.
  */
-export abstract class BasePage<S extends Selectors = Selectors> {
+export abstract class BasePage {
   /** Path relative to baseUrl, e.g. "/admin". */
   protected abstract readonly path: string;
 
-  /** Every element this page object uses, by name. */
-  protected abstract readonly selectors: S;
+  /**
+   * Every element this page object uses: name -> selector string.
+   * Public (read-only) only so TypeScript can read its keys for the methods
+   * below; steps still act through page methods, never on selectors.
+   */
+  abstract readonly selectors: Record<string, string>;
 
-  /** The selector that only matches once the page is usable. */
-  protected abstract readonly readyElement: keyof S;
+  /** The selector name that only matches once the page is usable. */
+  protected abstract readonly readyElement: keyof this["selectors"] & string;
 
   // ---- Navigation and page state (public: steps call these) ----
 
@@ -59,12 +57,12 @@ export abstract class BasePage<S extends Selectors = Selectors> {
   // ---- Actions (protected: pages build their methods from these) ----
 
   /** Replace the field's value: find it, clear it, type into it. */
-  protected type(name: keyof S, value: string, options: TypeOptions = {}): this {
+  protected type(name: keyof this["selectors"] & string, value: string, options: TypeOptions = {}): this {
     this.element(name).clear().type(value, { log: !options.secret });
     return this;
   }
 
-  protected click(name: keyof S): this {
+  protected click(name: keyof this["selectors"] & string): this {
     this.element(name).click();
     return this;
   }
@@ -83,12 +81,12 @@ export abstract class BasePage<S extends Selectors = Selectors> {
 
   // ---- Assertions ----
 
-  protected assertVisible(name: keyof S): this {
+  protected assertVisible(name: keyof this["selectors"] & string): this {
     this.element(name).should("be.visible");
     return this;
   }
 
-  protected assertText(name: keyof S, text: string): this {
+  protected assertText(name: keyof this["selectors"] & string, text: string): this {
     this.element(name).should("be.visible").and("contain.text", text);
     return this;
   }
@@ -96,7 +94,7 @@ export abstract class BasePage<S extends Selectors = Selectors> {
   // ---- The one place an element is looked up ----
 
   /** Private: pages never chain Cypress commands onto an element. */
-  private element(name: keyof S): Cypress.Chainable<JQuery<HTMLElement>> {
+  private element(name: keyof this["selectors"] & string): Cypress.Chainable<JQuery<HTMLElement>> {
     return cy.get(this.selectors[name]);
   }
 }

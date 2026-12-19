@@ -1,12 +1,10 @@
-import { BasePage, type Selectors } from "../../../fixtures/BasePage";
-
-const selectors = {
-  welcome: ".hero-content h1",
-} satisfies Selectors;
+import { BasePage } from "../../../fixtures/BasePage";
 
 /** The guest-facing front page. */
-export class HomePage extends BasePage<typeof selectors> {
+export class HomePage extends BasePage {
   protected readonly path = "/";
-  protected readonly selectors = selectors;
+  readonly selectors = {
+    welcome: ".hero-content h1",
+  };
   protected readonly readyElement = "welcome";
 }

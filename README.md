@@ -98,15 +98,13 @@ touches the browser: `type`, `click`, `waitForRequest`, `assertVisible`,
 methods from those actions:
 
 ```ts
-const selectors = {
-  username: "#username",
-  password: "#password",
-  submit: "#doLogin",
-} satisfies Selectors;
-
-export class AdminLoginPage extends BasePage<typeof selectors> {
+export class AdminLoginPage extends BasePage {
   protected readonly path = "/admin";
-  protected readonly selectors = selectors;
+  readonly selectors = {
+    username: "#username",
+    password: "#password",
+    submit: "#doLogin",
+  };
   protected readonly readyElement = "submit";   // proves the page is usable
 
   signIn(username: string, password: string): this {
@@ -123,10 +121,12 @@ How to find, clear, type and wait is written once, so changing it (say, to
 add a retry or a log line) changes it for every page. The element lookup is
 private to `BasePage`, so a page can't chain Cypress onto an element even by
 accident. Selectors are plain strings matched by attribute or structure, never
-by visible text. Every action takes a selector *name*: `satisfies Selectors`
-checks each value is a string while keeping the exact key names, so
+by visible text. `BasePage` types the map as `Record<string, string>`, and
+every action takes a selector *name* typed as `keyof this["selectors"]`, the
+keys of the page's own map. So a non-string selector,
 `this.type("usrname", ...)` or a wrong `readyElement` fails the type-check
-before anything runs.
+before anything runs. (`selectors` is public `readonly` only because
+TypeScript can't read the keys of a protected member through `this`.)
 
 **A shallow BasePage.** `BasePage` holds only what every page shares: its path
 and how to tell it has loaded (`readyIndicator`). Pages extend it and nothing

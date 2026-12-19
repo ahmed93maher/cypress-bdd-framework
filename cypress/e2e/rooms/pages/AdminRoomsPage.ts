@@ -1,13 +1,11 @@
-import { BasePage, type Selectors } from "../../../fixtures/BasePage";
+import { BasePage } from "../../../fixtures/BasePage";
 
-const selectors = {
-  // The only button in the navbar's right-hand menu.
-  logout: "nav .navbar-nav.ms-auto button",
-} satisfies Selectors;
-
-export class AdminRoomsPage extends BasePage<typeof selectors> {
+export class AdminRoomsPage extends BasePage {
   protected readonly path = "/admin/rooms";
-  protected readonly selectors = selectors;
+  readonly selectors = {
+    // The only button in the navbar's right-hand menu.
+    logout: "nav .navbar-nav.ms-auto button",
+  };
   protected readonly readyElement = "logout";
 
   logOut(): this {
