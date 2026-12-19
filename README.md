@@ -41,7 +41,7 @@ npm run typecheck
 cypress/
   e2e/                      one folder per module under test
     common/
-      common.steps.ts       steps shared by more than one feature (none yet)
+      common.steps.ts       generic steps: visiting, signing in and out
     login/
       pages/                the module's page objects (AdminLoginPage.ts)
       tests/
@@ -86,7 +86,9 @@ description of behaviour rather than a script.
 **Each spec file creates its own pages.** A feature's spec file imports and
 creates the page objects it uses (`const loginPage = new AdminLoginPage()`),
 so following a step to its page is one import away, with no shared registry
-in between. A step moves to `e2e/common/` only once a second feature needs it.
+in between. Generic steps that many features need along the way (visiting the
+login page, signing in, logging out) live in `e2e/common/common.steps.ts`; a
+feature's own checks stay in its spec file.
 
 **Outcomes are checked on what the user sees, not on the URL.** There is no
 generic "user should be on the X page" step. A scenario ends on a check that
