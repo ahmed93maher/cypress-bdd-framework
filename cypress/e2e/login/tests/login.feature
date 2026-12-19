@@ -5,16 +5,16 @@ Feature: Admin login
   So that only I can manage rooms and bookings
 
   Background:
-    Given I am on the admin login page
+    Given user visits the login page
 
   @smoke
   Scenario: Owner signs in and out
-    When I sign in as the admin
-    Then I am signed in to the admin panel
-    When I log out
-    Then I see the hotel home page
+    When user signs in as the admin
+    Then user is signed in to the admin panel
+    When user logs out
+    Then user sees the hotel home page
 
   Scenario: Sign-in is refused with a wrong password
-    When I sign in with username "admin" and password "not-the-password"
-    Then I see the error "Invalid credentials"
+    When user signs in with username "admin" and password "not-the-password"
+    Then user sees the error "Invalid credentials"
     And the login form is still shown

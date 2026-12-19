@@ -14,36 +14,36 @@ const roomsPage = new AdminRoomsPage();
 const homePage = new HomePage();
 const users = Users.Instance;
 
-Given("I am on the admin login page", () => {
+Given("user visits the login page", () => {
   loginPage.visit();
 });
 
-When("I sign in as the admin", () => {
+When("user signs in as the admin", () => {
   users.reset();
   loginPage.signIn(users.username, users.password);
 });
 
 When(
-  "I sign in with username {string} and password {string}",
+  "user signs in with username {string} and password {string}",
   (username: string, password: string) => {
     users.setCredentials(username, password);
     loginPage.signIn(users.username, users.password);
   },
 );
 
-When("I log out", () => {
+When("user logs out", () => {
   roomsPage.logOut();
 });
 
-Then("I see the error {string}", (message: string) => {
+Then("user sees the error {string}", (message: string) => {
   loginPage.assertError(message);
 });
 
-Then("I am signed in to the admin panel", () => {
+Then("user is signed in to the admin panel", () => {
   roomsPage.assertSignedIn();
 });
 
-Then("I see the hotel home page", () => {
+Then("user sees the hotel home page", () => {
   homePage.assertWelcomeShown();
 });
 

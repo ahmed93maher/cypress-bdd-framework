@@ -78,13 +78,18 @@ for one feature can't silently be picked up by another. The lookup
 `cypress/e2e/[filepath].ts`: `[filepath]` is measured from the folder all
 features share, which moves as modules are added, and the `**` absorbs that.
 
+**Gherkin is written in the third person.** Steps describe what the user
+does and sees ("Given user visits the login page", "When user signs in as the
+admin", "Then user sees the error ..."), not "I ...", so a scenario reads as a
+description of behaviour rather than a script.
+
 **Each spec file creates its own pages.** A feature's spec file imports and
 creates the page objects it uses (`const loginPage = new AdminLoginPage()`),
 so following a step to its page is one import away, with no shared registry
 in between. A step moves to `e2e/common/` only once a second feature needs it.
 
 **Outcomes are checked on what the user sees, not on the URL.** There is no
-generic "I should be on the X page" step. A scenario ends on a check that
+generic "user should be on the X page" step. A scenario ends on a check that
 belongs to its feature ("Then I am signed in to the admin panel" looks for the
 admin navbar), so it fails if the page broke, not only if the URL is wrong.
 There is no separate "wait until the page is ready" either: `cy.visit()` waits
