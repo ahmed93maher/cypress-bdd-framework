@@ -1,4 +1,5 @@
 import { BasePage } from "../../../fixtures/BasePage";
+import { waitForRequest } from "../../../fixtures/decorators";
 
 export class AdminLoginPage extends BasePage {
   protected readonly path = "/admin";
@@ -9,19 +10,18 @@ export class AdminLoginPage extends BasePage {
     error: ".alert-danger[role='alert']",
   };
 
-  signIn(username: string, password: string): this {
-    return this.waitForRequest("POST", "/ui-api/auth/login", () => {
-      this.type("username", username);
-      this.type("password", password, { secret: true });
-      this.click("submit");
-    });
+  @waitForRequest("POST", "/ui-api/auth/login")
+  signIn(username: string, password: string): void {
+    this.type("username", username);
+    this.type("password", password, { secret: true });
+    this.click("submit");
   }
 
-  assertFormShown(): this {
-    return this.assertVisible("submit");
+  assertFormShown(): void {
+    this.assertVisible("submit");
   }
 
-  assertError(message: string): this {
-    return this.assertText("error", message);
+  assertError(message: string): void {
+    this.assertText("error", message);
   }
 }

@@ -7,7 +7,7 @@ export class HomePage extends BasePage {
     welcome: ".hero-content h1",
   };
 
-  assertWelcomeShown(): this {
-    return this.assertVisible("welcome");
+  assertWelcomeShown(): void {
+    this.assertVisible("welcome");
   }
 }

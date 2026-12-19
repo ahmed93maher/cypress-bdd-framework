@@ -8,11 +8,11 @@ export class AdminRoomsPage extends BasePage {
   };
 
   /** Signed in: the admin navbar, with its Logout button, is showing. */
-  assertSignedIn(): this {
-    return this.assertVisible("logout");
+  assertSignedIn(): void {
+    this.assertVisible("logout");
   }
 
-  logOut(): this {
-    return this.click("logout");
+  logOut(): void {
+    this.click("logout");
   }
 }

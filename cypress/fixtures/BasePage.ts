@@ -39,52 +39,35 @@ export abstract class BasePage {
 
   // ---- Navigation (public: steps call this) ----
 
-  visit(): this {
+  visit(): void {
     cy.visit(this.path);
-    return this;
   }
 
   // ---- Actions (protected: pages build their methods from these) ----
 
   /** Replace the field's value: find it, clear it, type into it. */
-  protected type(name: keyof this["selectors"] & string, value: string, options: TypeOptions = {}): this {
-    this.element(name).clear().type(value, { log: !options.secret });
-    return this;
+  protected type(name: keyof this["selectors"] & string, value: string, options: TypeOptions = {}): void {
+    this.getElement(name).clear().type(value, { log: !options.secret });
   }
 
-  protected click(name: keyof this["selectors"] & string): this {
-    this.element(name).click();
-    return this;
-  }
-
-  /**
-   * Run `action` and wait for the request it triggers to finish, instead of
-   * waiting a fixed time. `url` is matched as Cypress's cy.intercept does.
-   */
-  protected waitForRequest(method: string, url: string, action: () => void): this {
-    const alias = `request-${method}-${url}`;
-    cy.intercept(method, url).as(alias);
-    action();
-    cy.wait(`@${alias}`);
-    return this;
+  protected click(name: keyof this["selectors"] & string): void {
+    this.getElement(name).click();
   }
 
   // ---- Assertions ----
 
-  protected assertVisible(name: keyof this["selectors"] & string): this {
-    this.element(name).should("be.visible");
-    return this;
+  protected assertVisible(name: keyof this["selectors"] & string): void {
+    this.getElement(name).should("be.visible");
   }
 
-  protected assertText(name: keyof this["selectors"] & string, text: string): this {
-    this.element(name).should("be.visible").and("contain.text", text);
-    return this;
+  protected assertText(name: keyof this["selectors"] & string, text: string): void {
+    this.getElement(name).should("be.visible").and("contain.text", text);
   }
 
   // ---- The one place an element is looked up ----
 
   /** Private: pages never chain Cypress commands onto an element. */
-  private element(name: keyof this["selectors"] & string): Cypress.Chainable<JQuery<HTMLElement>> {
+  private getElement(name: keyof this["selectors"] & string): Cypress.Chainable<JQuery<HTMLElement>> {
     return cy.get(this.selectors[name]);
   }
 }

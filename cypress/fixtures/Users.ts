@@ -33,14 +33,13 @@ export class Users {
     return this._password;
   }
 
-  setCredentials(username: string, password: string): this {
+  setCredentials(username: string, password: string): void {
     this._username = username;
     this._password = password;
-    return this;
   }
 
   /** Back to the admin account. */
-  reset(): this {
-    return this.setCredentials(Users.DEFAULT_USERNAME, Users.DEFAULT_PASSWORD);
+  reset(): void {
+    this.setCredentials(Users.DEFAULT_USERNAME, Users.DEFAULT_PASSWORD);
   }
 }

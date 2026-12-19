@@ -52,6 +52,7 @@ cypress/
   fixtures/
     BasePage.ts             what every page object extends
     Users.ts                singleton holding the credentials a scenario signs in with
+    decorators.ts           page-method decorators, e.g. @waitForRequest
   support/
     pages.ts                the page registry: Gherkin names -> page objects
     e2e.ts                  global hooks
@@ -98,8 +99,8 @@ for the page to load, and every action and assertion retries until its element
 is there.
 
 **Pages contain no Cypress commands.** `BasePage` owns every way a page
-touches the browser: `type`, `click`, `waitForRequest`, `assertVisible`,
-`assertText`, plus navigation. Pages declare their selectors and build their
+touches the browser: `type`, `click`, `assertVisible`, `assertText`, plus
+navigation. Pages declare their selectors and build their
 methods from those actions:
 
 ```ts
@@ -111,15 +112,19 @@ export class AdminLoginPage extends BasePage {
     submit: "#doLogin",
   };
 
-  signIn(username: string, password: string): this {
-    return this.waitForRequest("POST", "/ui-api/auth/login", () => {
-      this.type("username", username);
-      this.type("password", password, { secret: true });
-      this.click("submit");
-    });
+  @waitForRequest("POST", "/ui-api/auth/login")
+  signIn(username: string, password: string): void {
+    this.type("username", username);
+    this.type("password", password, { secret: true });
+    this.click("submit");
   }
 }
 ```
+
+Waiting on network traffic is opt-in, per method, with a decorator from
+`fixtures/decorators.ts`: `@waitForRequest(method, url)` intercepts the
+request before the method runs and waits for it after, so nothing waits a
+fixed time and methods that trigger no request carry no waiting code.
 
 How to find, clear, type and wait is written once, so changing it (say, to
 add a retry or a log line) changes it for every page. The element lookup is
@@ -133,12 +138,12 @@ before anything runs. (`selectors` is public `readonly` only because
 TypeScript can't read the keys of a protected member through `this`.)
 
 **A shallow BasePage.** `BasePage` holds only what every page shares: its path
-and how to tell it has loaded (`readyIndicator`). Pages extend it and nothing
+and how to touch the browser. Pages extend it and nothing
 else; UI shared between pages will become components, not deeper subclasses.
 
 **No fixed waits.** Nothing calls `cy.wait(ms)`. Actions wait on the network
-request they trigger (`cy.intercept` + `cy.wait("@alias")`), and pages wait on
-an element that only exists once they are usable.
+request they trigger (the `@waitForRequest` decorator), and every action or
+assertion retries until its element is there.
 
 **The app is pinned and health-checked.** Images are pinned by digest, so an
 upstream release can't change the app under the suite. The runner starts only
