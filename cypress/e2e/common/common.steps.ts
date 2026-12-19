@@ -1,8 +1,4 @@
-import {
-  defineParameterType,
-  Given,
-  Then,
-} from "@badeball/cypress-cucumber-preprocessor";
+import { defineParameterType, Given } from "@badeball/cypress-cucumber-preprocessor";
 import type { BasePage } from "../../fixtures/BasePage";
 import { pages, type PageName } from "../../support/pages";
 
@@ -27,8 +23,4 @@ defineParameterType({
 
 Given("I am on the {page} page", (page: BasePage) => {
   page.visit();
-});
-
-Then("I should be on the {page} page", (page: BasePage) => {
-  page.assertOnPage();
 });

@@ -5,8 +5,8 @@ export interface TypeOptions {
 }
 
 /**
- * What every page shares: where it lives, its selectors, how to know it has
- * loaded, and every way a page touches the browser.
+ * What every page shares: where it lives, its selectors, and every way a page
+ * touches the browser.
  *
  * The contract, followed by every page:
  *   1. Declare all selectors in one `selectors` map: name -> selector string,
@@ -14,12 +14,14 @@ export interface TypeOptions {
  *   2. Act and assert only through the methods below (`this.type`,
  *      `this.click`, `this.assertText` ...). Pages contain no Cypress commands:
  *      how to find, clear, type, click and wait lives here, once.
- *   3. Name the element that proves the page is usable in `readyElement`.
  *
  * Every method takes a selector *name*, typed as `keyof this["selectors"]`:
  * the keys of the page's own map. Pages write a plain object, and
  * `this.type("usrname", ...)` is still a compile error, not a failure halfway
  * through a run.
+ *
+ * No "page is ready" step of its own: cy.visit() waits for the page to load,
+ * and every action and assertion retries until its element is there.
  *
  * Kept deliberately shallow. Pages extend this one class and nothing else;
  * UI shared between pages becomes a component, not a deeper subclass.
@@ -35,23 +37,11 @@ export abstract class BasePage {
    */
   abstract readonly selectors: Record<string, string>;
 
-  /** The selector name that only matches once the page is usable. */
-  protected abstract readonly readyElement: keyof this["selectors"] & string;
-
-  // ---- Navigation and page state (public: steps call these) ----
+  // ---- Navigation (public: steps call this) ----
 
   visit(): this {
     cy.visit(this.path);
-    return this.waitUntilReady();
-  }
-
-  waitUntilReady(): this {
-    return this.assertVisible(this.readyElement);
-  }
-
-  assertOnPage(): this {
-    cy.location("pathname").should("eq", this.path);
-    return this.waitUntilReady();
+    return this;
   }
 
   // ---- Actions (protected: pages build their methods from these) ----

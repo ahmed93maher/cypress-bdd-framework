@@ -6,5 +6,8 @@ export class HomePage extends BasePage {
   readonly selectors = {
     welcome: ".hero-content h1",
   };
-  protected readonly readyElement = "welcome";
+
+  assertWelcomeShown(): this {
+    return this.assertVisible("welcome");
+  }
 }

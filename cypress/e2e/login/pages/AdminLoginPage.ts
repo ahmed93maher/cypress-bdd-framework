@@ -8,7 +8,6 @@ export class AdminLoginPage extends BasePage {
     submit: "#doLogin",
     error: ".alert-danger[role='alert']",
   };
-  protected readonly readyElement = "submit";
 
   signIn(username: string, password: string): this {
     return this.waitForRequest("POST", "/ui-api/auth/login", () => {
@@ -16,6 +15,10 @@ export class AdminLoginPage extends BasePage {
       this.type("password", password, { secret: true });
       this.click("submit");
     });
+  }
+
+  assertFormShown(): this {
+    return this.assertVisible("submit");
   }
 
   assertError(message: string): this {

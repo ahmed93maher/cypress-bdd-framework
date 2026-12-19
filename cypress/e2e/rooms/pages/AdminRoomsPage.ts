@@ -6,7 +6,11 @@ export class AdminRoomsPage extends BasePage {
     // The only button in the navbar's right-hand menu.
     logout: "nav .navbar-nav.ms-auto button",
   };
-  protected readonly readyElement = "logout";
+
+  /** Signed in: the admin navbar, with its Logout button, is showing. */
+  assertSignedIn(): this {
+    return this.assertVisible("logout");
+  }
 
   logOut(): this {
     return this.click("logout");

@@ -78,19 +78,24 @@ features share, which moves as modules are added, and the `**` absorbs that.
 
 **Common steps, driven by a page registry.** `support/pages.ts` maps the names
 features use ("admin login", "home") to page objects. A custom `{page}`
-parameter type turns that name into the page object, so two common steps cover
-every page:
+parameter type turns that name into the page object, so one common step
+opens any page:
 
 ```gherkin
-Given I am on the admin login page      # visits it and waits until it is usable
-Then I should be on the admin rooms page   # checks the URL and that it loaded
+Given I am on the admin login page
 ```
 
 A new page works in Gherkin as soon as it is registered. A misspelled name
 doesn't match the parameter type, so Cucumber reports a missing step pointing
-at the typo, not a failure somewhere inside the run. Given and Then use
-different wording ("I am on" / "I should be on") because Cucumber shares one
-step namespace across keywords: one sentence can't both navigate and assert.
+at the typo, not a failure somewhere inside the run.
+
+**Outcomes are checked on what the user sees, not on the URL.** There is no
+generic "I should be on the X page" step. A scenario ends on a check that
+belongs to its feature ("Then I am signed in to the admin panel" looks for the
+admin navbar), so it fails if the page broke, not only if the URL is wrong.
+There is no separate "wait until the page is ready" either: `cy.visit()` waits
+for the page to load, and every action and assertion retries until its element
+is there.
 
 **Pages contain no Cypress commands.** `BasePage` owns every way a page
 touches the browser: `type`, `click`, `waitForRequest`, `assertVisible`,
@@ -105,7 +110,6 @@ export class AdminLoginPage extends BasePage {
     password: "#password",
     submit: "#doLogin",
   };
-  protected readonly readyElement = "submit";   // proves the page is usable
 
   signIn(username: string, password: string): this {
     return this.waitForRequest("POST", "/ui-api/auth/login", () => {
@@ -124,7 +128,7 @@ accident. Selectors are plain strings matched by attribute or structure, never
 by visible text. `BasePage` types the map as `Record<string, string>`, and
 every action takes a selector *name* typed as `keyof this["selectors"]`, the
 keys of the page's own map. So a non-string selector,
-`this.type("usrname", ...)` or a wrong `readyElement` fails the type-check
+`this.type("usrname", ...)` fails the type-check
 before anything runs. (`selectors` is public `readonly` only because
 TypeScript can't read the keys of a protected member through `this`.)
 
