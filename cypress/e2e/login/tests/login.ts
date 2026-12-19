@@ -47,6 +47,6 @@ Then("user sees the hotel home page", () => {
   homePage.assertWelcomeShown();
 });
 
-Then("the login form is still shown", () => {
+Then("user still sees the login form", () => {
   loginPage.assertFormShown();
 });

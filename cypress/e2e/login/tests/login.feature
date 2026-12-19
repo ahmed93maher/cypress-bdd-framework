@@ -17,4 +17,4 @@ Feature: Admin login
   Scenario: Sign-in is refused with a wrong password
     When user signs in with username "admin" and password "not-the-password"
     Then user sees the error "Invalid credentials"
-    And the login form is still shown
+    And user still sees the login form
