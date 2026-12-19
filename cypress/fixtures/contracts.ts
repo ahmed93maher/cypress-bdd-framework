@@ -47,3 +47,12 @@ export type Expected = [] | [unknown] | [unknown, unknown];
 export interface Verifiable {
   assert(selector: string, assertion: string, ...expected: Expected): void;
 }
+
+/**
+ * Reading a value off the page, for when a later step needs it (for example
+ * the id of a room just created, to clean it up). The value is handed to
+ * `use` once Cypress has it, so callers never touch Cypress themselves.
+ */
+export interface Readable {
+  read(selector: string, attribute: string, use: (value: string) => void): void;
+}

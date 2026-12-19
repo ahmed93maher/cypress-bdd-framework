@@ -63,12 +63,12 @@ cypress/
       tests/                rooms.feature + rooms.spec.ts
     home/pages/             HomePage.ts
   fixtures/
-    BaseComponent.ts        selectors + type / click / select / assert: the one class that touches elements
+    BaseComponent.ts        selectors + type / click / select / assert / read: the one class that touches elements
     BasePage.ts             a component with an address: adds path + visit
     Users.ts                singleton: the username to sign in as, and the shared password
     decorators.ts           page-method decorators, e.g. @waitForRequest
     ApiWait.ts              the model for one API call a page waits for
-    contracts.ts            Actionable, Navigable, Verifiable
+    contracts.ts            Actionable, Navigable, Verifiable, Readable
   support/
     e2e.ts                  global hooks
 docker-compose.yml          the app (pinned images) and the Cypress runner
@@ -194,6 +194,12 @@ address), and the step files that need it create it directly,
 not a page and can't be visited, so it doesn't extend `BasePage`, and no page
 has to know about it. The hierarchy stays two levels deep: `BaseComponent` ->
 `BasePage` -> each page.
+
+**Pages that create data remember it.** `RoomsPage` is a singleton
+(`RoomsPage.Instance`), and every room a test creates has its id recorded in
+`createdRoomIds`, read from the new row in the room list (`read()` in
+`BaseComponent` hands the value to the page, so the page still has no Cypress
+in it). Deleting them once a feature finishes comes with milestone 3.
 
 **No fixed waits.** Nothing calls `cy.wait(ms)`. Actions wait on the network
 request they trigger (the `@waitForRequest` decorator), and every action or
