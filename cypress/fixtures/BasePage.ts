@@ -1,12 +1,10 @@
 /**
- * One way to find an element. Either a CSS selector, or a CSS selector plus the
- * text the element must contain (for elements with no stable attribute, like a
- * button only identifiable by its label).
+ * A page's selectors: a name for each element the page object uses, mapped to
+ * a selector string. Selectors find elements by attribute or structure, never
+ * by visible text: text changes with copy edits and translations, and a
+ * selector that matches on it breaks with them.
  */
-export type Selector = string | { css: string; text: string | RegExp };
-
-/** A page's selectors: a name for each element the page object uses. */
-export type Selectors = Record<string, Selector>;
+export type Selectors = Record<string, string>;
 
 /**
  * What every page shares: where it lives, its selectors, and how to know it has
@@ -35,10 +33,7 @@ export abstract class BasePage<S extends Selectors = Selectors> {
 
   /** The element registered under `name` in `selectors`. */
   protected el(name: keyof S): Cypress.Chainable<JQuery<HTMLElement>> {
-    const selector = this.selectors[name];
-    return typeof selector === "string"
-      ? cy.get(selector)
-      : cy.contains<HTMLElement>(selector.css, selector.text);
+    return cy.get(this.selectors[name]);
   }
 
   visit(): this {

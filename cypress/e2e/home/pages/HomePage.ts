@@ -1,7 +1,7 @@
 import { BasePage, type Selectors } from "../../../fixtures/BasePage";
 
 const selectors = {
-  welcome: { css: "h1", text: "Welcome to" },
+  welcome: ".hero-content h1",
 } satisfies Selectors;
 
 /** The guest-facing front page. */

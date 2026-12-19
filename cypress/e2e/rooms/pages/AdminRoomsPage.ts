@@ -1,7 +1,8 @@
 import { BasePage, type Selectors } from "../../../fixtures/BasePage";
 
 const selectors = {
-  logout: { css: "nav button", text: "Logout" },
+  // The only button in the navbar's right-hand menu.
+  logout: "nav .navbar-nav.ms-auto button",
 } satisfies Selectors;
 
 export class AdminRoomsPage extends BasePage<typeof selectors> {

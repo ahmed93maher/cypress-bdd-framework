@@ -97,8 +97,8 @@ page follows it:
 
 ```ts
 const selectors = {
-  username: "#username",                       // a CSS selector
-  logout: { css: "nav button", text: "Logout" }, // or CSS + the text it must contain
+  username: "#username",
+  logout: "nav .navbar-nav.ms-auto button",    // attribute or structure, never text
 } satisfies Selectors;
 
 export class AdminLoginPage extends BasePage<typeof selectors> {
