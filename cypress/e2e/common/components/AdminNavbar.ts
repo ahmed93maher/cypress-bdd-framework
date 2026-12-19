@@ -1,6 +1,6 @@
 import { BaseComponent } from "../../../fixtures/BaseComponent";
 
-/** The navbar on every admin page. Pages that show it hold one: `readonly navbar = new AdminNavbar();` */
+/** The navbar on every admin page. Steps use it directly: `const navbar = new AdminNavbar();` */
 export class AdminNavbar extends BaseComponent {
   protected readonly selectors = {
     logout: "nav .navbar-nav.ms-auto button",

@@ -16,7 +16,7 @@ shared demo site someone else has changed.
 | | What | Why |
 |---|---|---|
 | **Abstraction** | Only the framework layer in `cypress/fixtures/` calls Cypress (`cy.`): `BaseComponent` for every action and check, `BasePage` for navigation, and the `@waitForRequest` decorator for network waits. Pages, components, step files and features never do. The classes implement contracts: `Actionable` (type, click, select), `Navigable` (visit) and `Verifiable` (one `assert` for any `.should()` check). | Cypress lives in one layer: an upgrade, a new wait strategy or a logging change happens once, and the contracts make the build fail if the framework drifts. |
-| **Layers** | Feature (Gherkin) -> step -> page object (and its components) -> `BasePage` / `BaseComponent`. Steps are one line of business intent; pages turn intent into `type` / `click` / `assert` on their own selectors. | Each layer talks only to the next, so a UI change touches one page, and the Gherkin stays readable by non-engineers. |
+| **Layers** | Feature (Gherkin) -> step -> page object or component -> `BasePage` / `BaseComponent`. Steps are one line of business intent; pages turn intent into `type` / `click` / `assert` on their own selectors. | Each layer talks only to the next, so a UI change touches one page, and the Gherkin stays readable by non-engineers. |
 | **Singleton** | `Users.Instance` holds the user a scenario signs in as, and the one password every user shares. | One source of truth for test users: features name the user, never a password. |
 | **Decorator** | `@waitForRequest(loginRequest)` on a page method, with `loginRequest` a typed `ApiWait` object. | Waits on the real API call instead of a fixed delay, and keeps waiting code out of the method itself. |
 
@@ -59,7 +59,7 @@ cypress/
         login.feature       the scenarios
         login.spec.ts       its spec file: steps only this feature uses
     rooms/
-      pages/                RoomsPage.ts (holds an AdminNavbar)
+      pages/                RoomsPage.ts
       tests/                rooms.feature + rooms.spec.ts
     home/pages/             HomePage.ts
   fixtures/
@@ -187,13 +187,13 @@ passes; reading a value out first and comparing it afterwards would check once
 and flake. Expected values are typed as zero, one or two arguments, matching
 `.should()`, so a stray extra argument fails the type-check.
 
-**Components, by composition.** UI that appears on many pages, like the admin
+**Components for shared UI.** UI that appears on many pages, like the admin
 navbar, is a component: it extends `BaseComponent` (selectors and actions, no
-address) and a page that shows it holds one as a field,
-`readonly navbar = new AdminNavbar()`, used by steps as
-`roomsPage.navbar.logOut()`. A navbar is not a page and can't be visited, so it
-doesn't extend `BasePage`; and a page can hold several components. The
-hierarchy stays two levels deep: `BaseComponent` -> `BasePage` -> each page.
+address), and the step files that need it create it directly,
+`const navbar = new AdminNavbar()`, the same way they create pages. A navbar is
+not a page and can't be visited, so it doesn't extend `BasePage`, and no page
+has to know about it. The hierarchy stays two levels deep: `BaseComponent` ->
+`BasePage` -> each page.
 
 **No fixed waits.** Nothing calls `cy.wait(ms)`. Actions wait on the network
 request they trigger (the `@waitForRequest` decorator), and every action or

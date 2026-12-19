@@ -1,7 +1,6 @@
 import { BasePage } from "../../../fixtures/BasePage";
 import type { ApiWait } from "../../../fixtures/ApiWait";
 import { waitForRequest } from "../../../fixtures/decorators";
-import { AdminNavbar } from "../../common/components/AdminNavbar";
 
 const createRoomRequest: ApiWait = { method: "POST", url: "/ui-api/room" };
 
@@ -19,8 +18,6 @@ export class RoomsPage extends BasePage {
     latestType: "[data-testid='roomlisting']:last p[id^='type']",
     latestPrice: "[data-testid='roomlisting']:last p[id^='roomPrice']",
   };
-
-  readonly navbar = new AdminNavbar();
 
   @waitForRequest(createRoomRequest)
   createRoom(name: string, type: string, price: string): void {

@@ -1,7 +1,7 @@
 import { Given, When } from "@badeball/cypress-cucumber-preprocessor";
 import { Users } from "../../fixtures/Users";
 import { LoginPage } from "../login/pages/LoginPage";
-import { RoomsPage } from "../rooms/pages/RoomsPage";
+import { AdminNavbar } from "./components/AdminNavbar";
 
 /**
  * Generic steps any feature can use: getting to the app, signing in and out.
@@ -11,7 +11,7 @@ import { RoomsPage } from "../rooms/pages/RoomsPage";
  * not about one feature but something many features need to do along the way.
  */
 const loginPage = new LoginPage();
-const roomsPage = new RoomsPage();
+const navbar = new AdminNavbar();
 const users = Users.Instance;
 
 Given("user visits the login page", () => {
@@ -24,5 +24,5 @@ When("user signs in with username {string}", (username: string) => {
 });
 
 When("user logs out", () => {
-  roomsPage.navbar.logOut();
+  navbar.logOut();
 });
