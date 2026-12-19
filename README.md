@@ -9,7 +9,16 @@ a guest site, an admin panel, rooms, bookings and messages, backed by real APIs.
 It runs locally in Docker, so every run starts from a clean, known app, never a
 shared demo site someone else has changed.
 
-> **Status:** milestone 1 of 6: project setup and the first feature.
+> **Status:** milestone 1 of 6: framework design and the first feature (admin login).
+
+## Framework at a glance
+
+| | What | Why |
+|---|---|---|
+| **Abstraction** | Only the framework layer in `cypress/fixtures/` calls Cypress (`cy.`): `BasePage` for every page action and check, and the `@waitForRequest` decorator for network waits. Pages, step files and features never do. `BasePage` implements two contracts: `Actionable` (visit, type, click) and `Verifiable` (one `assert` for any `.should()` check). | Cypress lives in one layer: an upgrade, a new wait strategy or a logging change happens once, and the contracts make the build fail if `BasePage` drifts. |
+| **Layers** | Feature (Gherkin) -> step -> page object -> `BasePage`. Steps are one line of business intent; pages turn intent into `type` / `click` / `assert` on their own selectors. | Each layer talks only to the next, so a UI change touches one page, and the Gherkin stays readable by non-engineers. |
+| **Singleton** | `Users.Instance` holds the user a scenario signs in as, and the one password every user shares. | One source of truth for test users: features name the user, never a password. |
+| **Decorator** | `@waitForRequest(loginRequest)` on a page method, with `loginRequest` a typed `ApiWait` object. | Waits on the real API call instead of a fixed delay, and keeps waiting code out of the method itself. |
 
 ## Quickstart
 
@@ -84,9 +93,9 @@ which kind: "Verify ..." for a happy path, "Validate ..." for a negative path,
 so a report reads as a checklist of what works and what is correctly refused.
 
 **Gherkin is written in the third person.** Steps describe what the user
-does and sees ("Given user visits the login page", "When user signs in as the
-admin", "Then user sees the error ..."), not "I ...", so a scenario reads as a
-description of behaviour rather than a script.
+does and sees ("Given user visits the login page", "When user signs in with
+username "admin"", "Then user sees the error ..."), not "I ...", so a scenario
+reads as a description of behaviour rather than a script.
 
 **Each spec file creates its own pages.** A feature's spec file imports and
 creates the page objects it uses (`const loginPage = new LoginPage()`),
@@ -97,8 +106,8 @@ feature's own checks stay in its spec file.
 
 **Outcomes are checked on what the user sees, not on the URL.** There is no
 generic "user should be on the X page" step. A scenario ends on a check that
-belongs to its feature ("Then I am signed in to the admin panel" looks for the
-admin navbar), so it fails if the page broke, not only if the URL is wrong.
+belongs to its feature ("Then user is signed in to the admin panel" looks for
+the admin navbar), so it fails if the page broke, not only if the URL is wrong.
 There is no separate "wait until the page is ready" either: `cy.visit()` waits
 for the page to load, and every action and assertion retries until its element
 is there.

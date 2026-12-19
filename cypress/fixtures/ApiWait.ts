@@ -1,8 +1,7 @@
 import type { RouteMatcherOptions } from "cypress/types/net-stubbing";
 
 /**
- * The model for one API call a page waits for: what to intercept, and how
- * long to wait.
+ * The model for one API call a page waits for: what to intercept.
  *
  * A page creates its own object from it, above the class, and hands it to
  * the decorator on the method that triggers the call (decorators.ts):

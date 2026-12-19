@@ -50,7 +50,7 @@ export abstract class BasePage implements Actionable, Verifiable {
 
   // ---- Checks: the Verifiable contract (contracts.ts) ----
 
-  /** Any `.should()` assertion on the named element, retried by Cypress. */
+  /** Any `.should()` assertion on the element, retried by Cypress. */
   assert(selector: string, assertion: string, ...expected: Expected): void {
     this.getElement(selector).should(assertion, ...expected);
   }
