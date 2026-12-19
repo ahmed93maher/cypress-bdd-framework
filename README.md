@@ -78,6 +78,11 @@ for one feature can't silently be picked up by another. The lookup
 `cypress/e2e/[filepath].ts`: `[filepath]` is measured from the folder all
 features share, which moves as modules are added, and the `**` absorbs that.
 
+**One behaviour per scenario, titled by its path.** Each scenario checks one
+thing (signing in and signing out are separate scenarios), and its title says
+which kind: "Verify ..." for a happy path, "Validate ..." for a negative path,
+so a report reads as a checklist of what works and what is correctly refused.
+
 **Gherkin is written in the third person.** Steps describe what the user
 does and sees ("Given user visits the login page", "When user signs in as the
 admin", "Then user sees the error ..."), not "I ...", so a scenario reads as a

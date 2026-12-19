@@ -8,13 +8,17 @@ Feature: Admin login
     Given user visits the login page
 
   @smoke
-  Scenario: Owner signs in and out
+  Scenario: Verify user can sign in
     When user signs in with username "admin"
     Then user is signed in to the admin panel
+
+  @smoke
+  Scenario: Verify user can sign out
+    Given user signs in with username "admin"
     When user logs out
     Then user sees the hotel home page
 
-  Scenario: Sign-in is refused for an unknown user
+  Scenario: Validate sign-in is refused for an unknown user
     When user signs in with username "not-a-user"
     Then user sees the error "Invalid credentials"
     And user still sees the login form
