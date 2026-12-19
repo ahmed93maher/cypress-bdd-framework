@@ -53,7 +53,7 @@ cypress/
     BasePage.ts             what every page object extends
     Users.ts                singleton holding the credentials a scenario signs in with
     decorators.ts           page-method decorators, e.g. @waitForRequest
-    ApiWait.ts              the shape of one API wait (what to intercept, how long to wait)
+    ApiWait.ts              the model for one API call a page waits for
     contracts.ts            interfaces BasePage implements: Actionable, Verifiable
   support/
     pages.ts                the page registry: Gherkin names -> page objects
@@ -105,6 +105,8 @@ touches the browser: `visit`, `type`, `click` and `assert`. Pages declare
 their selectors and build their methods from those:
 
 ```ts
+const loginRequest: ApiWait = { method: "POST", url: "/ui-api/auth/login" };
+
 export class AdminLoginPage extends BasePage {
   protected readonly path = "/admin";
   readonly selectors = {
@@ -112,11 +114,8 @@ export class AdminLoginPage extends BasePage {
     password: "#password",
     submit: "#doLogin",
   };
-  readonly apiWaits = {
-    login: { method: "POST", url: "/ui-api/auth/login" },
-  };
 
-  @waitForRequest("login")
+  @waitForRequest(loginRequest)
   signIn(username: string, password: string): void {
     this.type("username", username);
     this.type("password", password);
@@ -125,13 +124,15 @@ export class AdminLoginPage extends BasePage {
 }
 ```
 
-Waiting on network traffic is opt-in, per method. A page lists the API calls
-it waits for in `apiWaits`, next to `selectors`: each is an `ApiWait`, any
-`cy.intercept` matching option (method, url, query, times ...) plus optional
-`cy.wait` timeouts. A method then names one with the `@waitForRequest("login")`
-decorator, which intercepts before the method runs and waits after. `times`
-defaults to 1, so a method that runs twice waits for its own request each
-time. An unknown wait name fails the type-check.
+Waiting on network traffic is opt-in, per method. `ApiWait` is the model for
+one API call (any `cy.intercept` matching option: method, url, query, times
+...). A page creates its own `ApiWait` object above the class and passes it to
+the `@waitForRequest(...)` decorator on the method that triggers the call,
+which intercepts before the method runs and waits after, on Cypress's default
+timeouts. `times` defaults to 1, so a method that runs twice waits for its own
+request each time. Because the object is typed as `ApiWait`, a misspelled or
+missing option fails the type-check. (It sits outside the class because a
+decorator runs while the class is being defined, before `this` exists.)
 
 How to find, clear, type and wait is written once, so changing it (say, to
 add a retry or a log line) changes it for every page. The element lookup is

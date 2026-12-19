@@ -1,5 +1,8 @@
 import { BasePage } from "../../../fixtures/BasePage";
+import type { ApiWait } from "../../../fixtures/ApiWait";
 import { waitForRequest } from "../../../fixtures/decorators";
+
+const loginRequest: ApiWait = { method: "POST", url: "/ui-api/auth/login" };
 
 export class AdminLoginPage extends BasePage {
   protected readonly path = "/admin";
@@ -9,11 +12,8 @@ export class AdminLoginPage extends BasePage {
     submit: "#doLogin",
     error: ".alert-danger[role='alert']",
   };
-  readonly apiWaits = {
-    login: { method: "POST", url: "/ui-api/auth/login" },
-  };
 
-  @waitForRequest("login")
+  @waitForRequest(loginRequest)
   signIn(username: string, password: string): void {
     this.type("username", username);
     this.type("password", password);
