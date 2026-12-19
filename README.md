@@ -92,13 +92,16 @@ at the typo, not a failure somewhere inside the run. Given and Then use
 different wording ("I am on" / "I should be on") because Cucumber shares one
 step namespace across keywords: one sentence can't both navigate and assert.
 
-**One selector contract for every page.** `BasePage` defines it, and every
-page follows it:
+**Pages contain no Cypress commands.** `BasePage` owns every way a page
+touches the browser: `type`, `click`, `waitForRequest`, `assertVisible`,
+`assertText`, plus navigation. Pages declare their selectors and build their
+methods from those actions:
 
 ```ts
 const selectors = {
   username: "#username",
-  logout: "nav .navbar-nav.ms-auto button",    // attribute or structure, never text
+  password: "#password",
+  submit: "#doLogin",
 } satisfies Selectors;
 
 export class AdminLoginPage extends BasePage<typeof selectors> {
@@ -106,14 +109,24 @@ export class AdminLoginPage extends BasePage<typeof selectors> {
   protected readonly selectors = selectors;
   protected readonly readyElement = "submit";   // proves the page is usable
 
-  signIn(...) { this.el("username").type(...); }  // never cy.get(...)
+  signIn(username: string, password: string): this {
+    return this.waitForRequest("POST", "/ui-api/auth/login", () => {
+      this.type("username", username);
+      this.type("password", password, { secret: true });
+      this.click("submit");
+    });
+  }
 }
 ```
 
-All selectors sit in one map at the top of the file, and elements are reached
-only through `this.el("name")`. The map's keys become a type, so a misspelled
-name (`this.el("usrname")`), a wrong `readyElement` or a page with no selectors
-fails the type-check before anything runs.
+How to find, clear, type and wait is written once, so changing it (say, to
+add a retry or a log line) changes it for every page. The element lookup is
+private to `BasePage`, so a page can't chain Cypress onto an element even by
+accident. Selectors are plain strings matched by attribute or structure, never
+by visible text. Every action takes a selector *name*: `satisfies Selectors`
+checks each value is a string while keeping the exact key names, so
+`this.type("usrname", ...)` or a wrong `readyElement` fails the type-check
+before anything runs.
 
 **A shallow BasePage.** `BasePage` holds only what every page shares: its path
 and how to tell it has loaded (`readyIndicator`). Pages extend it and nothing

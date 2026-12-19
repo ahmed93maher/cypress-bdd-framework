@@ -13,16 +13,14 @@ export class AdminLoginPage extends BasePage<typeof selectors> {
   protected readonly readyElement = "submit";
 
   signIn(username: string, password: string): this {
-    // Wait on the login request itself instead of a fixed delay.
-    cy.intercept("POST", "/ui-api/auth/login").as("login");
-    this.el("username").clear().type(username);
-    this.el("password").clear().type(password, { log: false });
-    this.el("submit").click();
-    cy.wait("@login");
-    return this;
+    return this.waitForRequest("POST", "/ui-api/auth/login", () => {
+      this.type("username", username);
+      this.type("password", password, { secret: true });
+      this.click("submit");
+    });
   }
 
-  errorMessage() {
-    return this.el("error");
+  assertError(message: string): this {
+    return this.assertText("error", message);
   }
 }

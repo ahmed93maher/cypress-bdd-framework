@@ -7,8 +7,8 @@ import { pages } from "../../../support/pages";
 // Navigation and "which page am I on" are common steps
 // (cypress/e2e/common/common.steps.ts).
 //
-// Steps stay thin: each one is a call or two on a page object.
-// Selectors and waits live in the pages, never here.
+// Steps stay thin: each one is a call or two on a page object, with no
+// Cypress commands. Selectors live in the pages; Cypress lives in BasePage.
 const loginPage = pages["admin login"];
 const roomsPage = pages["admin rooms"];
 const users = Users.Instance;
@@ -31,5 +31,5 @@ When("I log out", () => {
 });
 
 Then("I see the error {string}", (message: string) => {
-  loginPage.errorMessage().should("be.visible").and("contain.text", message);
+  loginPage.assertError(message);
 });

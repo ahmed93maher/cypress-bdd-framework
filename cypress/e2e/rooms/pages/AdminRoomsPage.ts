@@ -10,7 +10,7 @@ export class AdminRoomsPage extends BasePage<typeof selectors> {
   protected readonly selectors = selectors;
   protected readonly readyElement = "logout";
 
-  logOut(): void {
-    this.el("logout").click();
+  logOut(): this {
+    return this.click("logout");
   }
 }
