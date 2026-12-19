@@ -26,6 +26,6 @@ export class AdminLoginPage extends BasePage {
 
   assertError(message: string): void {
     this.assert(this.selectors.error, "be.visible");
-    this.assert(this.selectors.error, "contain.text", message);
+    this.assert(this.selectors.error, "have.text", message);
   }
 }

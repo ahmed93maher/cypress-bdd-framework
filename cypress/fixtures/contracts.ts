@@ -27,10 +27,10 @@ export type Expected = [] | [unknown] | [unknown, unknown];
  * Checks: everything that looks at the page without changing it.
  *
  * One method covers every Cypress assertion: `assertion` is any chainer
- * `.should()` accepts ("be.visible", "contain.text", "have.value",
+ * `.should()` accepts ("be.visible", "have.text", "have.value",
  * "not.exist", ...), followed by its expected value(s):
  *
- *   assert(this.selectors.error, "contain.text", "Invalid credentials")
+ *   assert(this.selectors.error, "have.text", "Invalid credentials")
  *   assert(this.selectors.submit, "be.disabled")
  *   assert(this.selectors.username, "have.attr", "placeholder", "Enter username")
  *

@@ -153,7 +153,7 @@ since `selectors` is protected, a step has no selector to pass them anyway.
 `Verifiable` has one, which forwards to Cypress's `.should()`:
 
 ```ts
-this.assert(this.selectors.error, "contain.text", "Invalid credentials");
+this.assert(this.selectors.error, "have.text", "Invalid credentials");
 this.assert(this.selectors.submit, "be.disabled");
 this.assert(this.selectors.username, "have.attr", "placeholder", "Enter username");
 ```
