@@ -116,7 +116,7 @@ export class AdminLoginPage extends BasePage {
   @waitForRequest("POST", "/ui-api/auth/login")
   signIn(username: string, password: string): void {
     this.type("username", username);
-    this.type("password", password, { secret: true });
+    this.type("password", password);
     this.click("submit");
   }
 }
