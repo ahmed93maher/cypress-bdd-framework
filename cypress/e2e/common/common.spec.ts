@@ -1,7 +1,7 @@
 import { Given, When } from "@badeball/cypress-cucumber-preprocessor";
-import { Users } from "../../fixtures/Users";
-import { LoginPage } from "../login/pages/LoginPage";
-import { AdminNavbar } from "./components/AdminNavbar";
+import { Users } from "../../fixtures/users.data";
+import { LoginPage } from "../login/pages/login.page";
+import { AdminNavbar } from "./components/admin-navbar.component";
 
 /**
  * Generic steps any feature can use: getting to the app, signing in and out.

@@ -1,5 +1,5 @@
-import { BaseComponent } from "./BaseComponent";
-import type { Navigable } from "./contracts";
+import { BaseComponent } from "./base.component";
+import type { Navigable } from "./contracts.interface";
 
 /**
  * A page: a component with an address. Everything about elements (selectors,

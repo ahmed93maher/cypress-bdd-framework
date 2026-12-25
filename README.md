@@ -48,33 +48,39 @@ npm run typecheck
 
 ```
 cypress/
-  e2e/                      one folder per module under test
+  e2e/                                  one folder per module under test
     common/
-      common.spec.ts        generic steps: visiting, signing in, logging out
+      common.spec.ts                    generic steps: visiting, signing in, logging out
       components/
-        AdminNavbar.ts      UI shared by many pages (logout, signed-in check)
+        admin-navbar.component.ts       UI shared by many pages (logout, signed-in check)
     login/
-      pages/                the module's page objects (LoginPage.ts)
+      pages/login.page.ts               the module's page object
       tests/
-        login.feature       the scenarios
-        login.spec.ts       its spec file: steps only this feature uses
+        login.feature                   the scenarios
+        login.spec.ts                   its spec file: steps only this feature uses
     rooms/
-      api/                  RoomsApi.ts: the rooms part of the app's API
-      pages/                RoomsPage.ts
-      tests/                rooms.feature + rooms.spec.ts (with its AfterAll cleanup)
-    home/pages/             HomePage.ts
-  fixtures/
-    BaseComponent.ts        selectors + type / click / select / assert: the one class that touches elements
-    BaseApi.ts              the one class that calls the app's API (cy.request), signing in as Users
-    BasePage.ts             a component with an address: adds path + visit
-    Users.ts                singleton: the username to sign in as, and the shared password
-    decorators.ts           page-method decorators, e.g. @waitForRequest
-    ApiWait.ts              the model for one API call a page waits for
-    contracts.ts            Actionable, Navigable, Verifiable
+      api/rooms.api.ts                  the rooms endpoints of the app's API
+      pages/rooms.page.ts
+      tests/rooms.feature
+      tests/rooms.spec.ts               steps + the AfterAll cleanup
+    home/pages/home.page.ts
+  fixtures/                             the framework layer: the only code that calls Cypress
+    base.component.ts                   selectors + type / click / select / assert
+    base.page.ts                        a component with an address: adds path + visit
+    base.api.ts                         calls the app's API (cy.request), signing in as Users
+    contracts.interface.ts              Actionable, Navigable, Verifiable
+    wait-for-request.decorator.ts       @waitForRequest for page methods
+    api-wait.model.ts                   the model for one API call a page waits for
+    users.data.ts                       singleton: the username to sign in as, and the shared password
   support/
-    e2e.ts                  global hooks
-docker-compose.yml          the app (pinned images) and the Cypress runner
+    e2e.ts                              global hooks (Cypress's own file name)
+docker-compose.yml                      the app (pinned images) and the Cypress runner
 ```
+
+Files are lowercase and named by their role: `.page.ts`, `.component.ts`,
+`.api.ts`, `.spec.ts`, `.decorator.ts`, `.model.ts`, `.interface.ts`,
+`.data.ts`; the class inside keeps its own name (`rooms.page.ts` holds
+`RoomsPage`).
 
 ## Design decisions
 
@@ -164,7 +170,7 @@ from the map: `this.click(this.selectors.logout)`. A misspelled name
 (`this.selectors.logot`) or a non-string selector fails the type-check before
 anything runs, and steps can't reach a page's selectors at all.
 
-**The framework implements contracts.** `fixtures/contracts.ts` holds
+**The framework implements contracts.** `fixtures/contracts.interface.ts` holds
 interfaces that say what pages and components must be able to do, with no
 code, split by Command-Query Separation. `Actionable` (type, click, select) and
 `Navigable` (visit) are the commands, which change the page; `Verifiable` is
@@ -201,7 +207,7 @@ has to know about it. The hierarchy stays two levels deep: `BaseComponent` ->
 `BaseComponent` is to the UI: the one class that calls it (`cy.request`),
 signing in as the user in `Users`. It returns the response body as a typed
 Cypress chainable, so each module's API class is one line per endpoint, named
-after its HTTP call (`rooms/api/RoomsApi.ts`: `get`, `delete`), and steps read
+after its HTTP call (`rooms/api/rooms.api.ts`: `get`, `delete`), and steps read
 the result with `.then`:
 
 ```ts

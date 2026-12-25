@@ -1,4 +1,4 @@
-import { Users } from "./Users";
+import { Users } from "./users.data";
 
 /** One call to the app's API. */
 export interface ApiRequest {
@@ -11,7 +11,7 @@ export interface ApiRequest {
 /**
  * The API side of the framework: the one class that calls the app's API
  * (cy.request), as BaseComponent is for the UI. Each module has its own API
- * class extending this one (e.g. rooms/api/RoomsApi.ts), next to its pages.
+ * class extending this one (e.g. rooms/api/rooms.api.ts), next to its pages.
  *
  * Every call signs in first, as the user held in Users, and sends the token
  * the app expects as a cookie. Signing in per call keeps it independent of

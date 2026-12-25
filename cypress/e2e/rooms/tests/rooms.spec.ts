@@ -1,6 +1,6 @@
 import { AfterAll, Then, When } from "@badeball/cypress-cucumber-preprocessor";
-import { RoomsApi } from "../api/RoomsApi";
-import { RoomsPage } from "../pages/RoomsPage";
+import { RoomsApi } from "../api/rooms.api";
+import { RoomsPage } from "../pages/rooms.page";
 
 // The spec file for rooms.feature: steps only this feature uses.
 // Visiting and signing in are generic steps (cypress/e2e/common/common.spec.ts).

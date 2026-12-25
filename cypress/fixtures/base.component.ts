@@ -1,4 +1,4 @@
-import type { Actionable, Expected, Verifiable } from "./contracts";
+import type { Actionable, Expected, Verifiable } from "./contracts.interface";
 
 /**
  * Anything on screen with its own selectors: a whole page, or a piece of UI
@@ -13,7 +13,7 @@ import type { Actionable, Expected, Verifiable } from "./contracts";
  *      contain no Cypress commands: how to find, clear, type, click and check
  *      lives here, once.
  *   3. Those methods are the `Actionable` and `Verifiable` contracts in
- *      contracts.ts, so they are public: page methods like signIn() are what
+ *      contracts.interface.ts, so they are public: page methods like signIn() are what
  *      steps should call, by convention.
  *
  * Every method takes the selector itself, read from the class's map:
@@ -28,7 +28,7 @@ export abstract class BaseComponent implements Actionable, Verifiable {
   /** Every element this class uses: name -> selector string. */
   protected abstract readonly selectors: Record<string, string>;
 
-  // ---- Commands: the Actionable contract (contracts.ts) ----
+  // ---- Commands: the Actionable contract (contracts.interface.ts) ----
 
   /** Replace the field's value: find it, clear it, type into it. Empty: just clear. */
   type(selector: string, value: string): void {
@@ -44,7 +44,7 @@ export abstract class BaseComponent implements Actionable, Verifiable {
     this.getElement(selector).select(option);
   }
 
-  // ---- Checks: the Verifiable contract (contracts.ts) ----
+  // ---- Checks: the Verifiable contract (contracts.interface.ts) ----
 
   /** Any `.should()` assertion on the element, retried by Cypress. */
   assert(selector: string, assertion: string, ...expected: Expected): void {

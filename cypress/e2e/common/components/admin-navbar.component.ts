@@ -1,4 +1,4 @@
-import { BaseComponent } from "../../../fixtures/BaseComponent";
+import { BaseComponent } from "../../../fixtures/base.component";
 
 /** The navbar on every admin page. Steps use it directly: `const navbar = new AdminNavbar();` */
 export class AdminNavbar extends BaseComponent {

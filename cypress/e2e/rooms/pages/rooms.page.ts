@@ -1,7 +1,7 @@
-import { BasePage } from "../../../fixtures/BasePage";
-import type { ApiWait } from "../../../fixtures/ApiWait";
-import { waitForRequest } from "../../../fixtures/decorators";
-import type { Room } from "../api/RoomsApi";
+import { BasePage } from "../../../fixtures/base.page";
+import type { ApiWait } from "../../../fixtures/api-wait.model";
+import { waitForRequest } from "../../../fixtures/wait-for-request.decorator";
+import type { Room } from "../api/rooms.api";
 
 const createRoomRequest: ApiWait = { method: "POST", url: "/ui-api/room" };
 

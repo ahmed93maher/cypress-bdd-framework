@@ -1,7 +1,7 @@
 import { Then } from "@badeball/cypress-cucumber-preprocessor";
-import { HomePage } from "../../home/pages/HomePage";
-import { AdminNavbar } from "../../common/components/AdminNavbar";
-import { LoginPage } from "../pages/LoginPage";
+import { HomePage } from "../../home/pages/home.page";
+import { AdminNavbar } from "../../common/components/admin-navbar.component";
+import { LoginPage } from "../pages/login.page";
 
 // The spec file for login.feature: steps only this feature uses.
 // Loaded automatically because it shares the feature's name and folder.

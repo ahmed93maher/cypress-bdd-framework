@@ -1,4 +1,4 @@
-import type { ApiWait } from "./ApiWait";
+import type { ApiWait } from "./api-wait.model";
 
 /**
  * Decorators for page-object methods: behaviour a method opts into with one

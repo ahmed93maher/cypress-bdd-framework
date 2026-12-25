@@ -1,6 +1,6 @@
-import { BasePage } from "../../../fixtures/BasePage";
-import type { ApiWait } from "../../../fixtures/ApiWait";
-import { waitForRequest } from "../../../fixtures/decorators";
+import { BasePage } from "../../../fixtures/base.page";
+import type { ApiWait } from "../../../fixtures/api-wait.model";
+import { waitForRequest } from "../../../fixtures/wait-for-request.decorator";
 
 const loginRequest: ApiWait = { method: "POST", url: "/ui-api/auth/login" };
 

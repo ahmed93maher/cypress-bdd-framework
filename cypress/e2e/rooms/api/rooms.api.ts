@@ -1,4 +1,4 @@
-import { BaseApi } from "../../../fixtures/BaseApi";
+import { BaseApi } from "../../../fixtures/base.api";
 
 /** A room as the app's API returns it. */
 export interface Room {
