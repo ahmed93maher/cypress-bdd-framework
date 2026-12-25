@@ -1,14 +1,17 @@
 import { AfterAll, Then, When } from "@badeball/cypress-cucumber-preprocessor";
+import { RoomsApi } from "../api/RoomsApi";
 import { RoomsPage } from "../pages/RoomsPage";
 
 // The spec file for rooms.feature: steps only this feature uses.
 // Visiting and signing in are generic steps (cypress/e2e/common/common.spec.ts).
 const roomsPage = RoomsPage.Instance;
+const roomsApi = new RoomsApi();
 
 When(
   "user creates a {string} room named {string} priced {string}",
   (type: string, name: string, price: string) => {
     roomsPage.createRoom(name, type, price);
+    roomsApi.get().then(({ rooms }) => roomsPage.saveCreatedRoomId(name, rooms));
   },
 );
 
@@ -25,5 +28,5 @@ Then("user sees the error {string}", (message: string) => {
 
 // Once every scenario in rooms.feature has run, delete the rooms they created.
 AfterAll(() => {
-  roomsPage.deleteCreatedRooms();
+  roomsPage.createdRoomIds.forEach((id) => roomsApi.delete(id));
 });

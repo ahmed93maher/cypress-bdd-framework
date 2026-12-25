@@ -15,7 +15,7 @@ shared demo site someone else has changed.
 
 | | What | Why |
 |---|---|---|
-| **Abstraction** | Only the framework layer in `cypress/fixtures/` calls Cypress (`cy.`): `BaseComponent` for every action and check, `BasePage` for navigation, and the `@waitForRequest` decorator for network waits. Pages, components, step files and features never do. The classes implement contracts: `Actionable` (type, click, select), `Navigable` (visit) and `Verifiable` (one `assert` for any `.should()` check). | Cypress lives in one layer: an upgrade, a new wait strategy or a logging change happens once, and the contracts make the build fail if the framework drifts. |
+| **Abstraction** | Only the framework layer in `cypress/fixtures/` calls Cypress (`cy.`): `BaseComponent` for every action and check, `BasePage` for navigation, and the `@waitForRequest` decorator for network waits. Pages, components and features never do; steps only use `.then` to read an API result. The classes implement contracts: `Actionable` (type, click, select), `Navigable` (visit) and `Verifiable` (one `assert` for any `.should()` check). | Cypress lives in one layer: an upgrade, a new wait strategy or a logging change happens once, and the contracts make the build fail if the framework drifts. |
 | **Layers** | Feature (Gherkin) -> step -> page object or component -> `BasePage` / `BaseComponent`. Steps are one line of business intent; pages turn intent into `type` / `click` / `assert` on their own selectors. | Each layer talks only to the next, so a UI change touches one page, and the Gherkin stays readable by non-engineers. |
 | **Singleton** | `Users.Instance` holds the user a scenario signs in as, and the one password every user shares. | One source of truth for test users: features name the user, never a password. |
 | **Decorator** | `@waitForRequest(loginRequest)` on a page method, with `loginRequest` a typed `ApiWait` object. | Waits on the real API call instead of a fixed delay, and keeps waiting code out of the method itself. |
@@ -199,17 +199,29 @@ has to know about it. The hierarchy stays two levels deep: `BaseComponent` ->
 
 **An API layer beside the UI layer.** `BaseApi` is to the app's API what
 `BaseComponent` is to the UI: the one class that calls it (`cy.request`),
-signing in as the user in `Users` and handing the response to a callback, so
-nothing above it touches Cypress. Each module has its own API class next to its
-pages (`rooms/api/RoomsApi.ts`: `findIdByName`, `delete`).
+signing in as the user in `Users`. It returns the response body as a typed
+Cypress chainable, so each module's API class is one line per endpoint, named
+after its HTTP call (`rooms/api/RoomsApi.ts`: `get`, `delete`), and steps read
+the result with `.then`:
+
+```ts
+roomsPage.createRoom(name, type, price);
+roomsApi.get().then(({ rooms }) => roomsPage.saveCreatedRoomId(name, rooms));
+```
+
+That `.then` on an API result is the one Cypress method steps use, chosen for
+readability over a hand-rolled callback.
 
 **Features clean up what they create.** `RoomsPage` is a singleton
 (`RoomsPage.Instance`) that records the id of every room a test creates in
-`createdRoomIds`. `createRoom()` submits the form, waits for the create request,
-and ends by asking the API for the new room's id; a room the app refused has no
-id, so one create step serves happy and negative paths alike. Once every
-scenario in `rooms.feature` has run, an `AfterAll` hook in `rooms.spec.ts`
-deletes the recorded rooms through the API, so runs don't pile up data.
+`createdRoomIds`. The create request returns no id, so after `createRoom()`
+the step fetches the room list through the API and `saveCreatedRoomId()` picks
+the newest room with that name; a room the app refused isn't in the list, so
+one create step serves happy and negative paths alike. Once every scenario in
+`rooms.feature` has run, an `AfterAll` hook in `rooms.spec.ts` deletes the
+recorded rooms through the API, so runs don't pile up data. (Give negative
+scenarios a room name no other room has: a refused name that matches an
+existing room would record that room.)
 
 **No fixed waits.** Nothing calls `cy.wait(ms)`. Actions wait on the network
 request they trigger (the `@waitForRequest` decorator), and every action or

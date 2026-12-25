@@ -18,24 +18,29 @@ export interface ApiRequest {
  * the browser session, so it also works in hooks that run after a scenario,
  * when Cypress has already cleared the browser's cookies.
  *
- * The response body is handed to `use` once it arrives, so API classes never
- * touch Cypress themselves.
+ * Returns the response body as a Cypress chainable, typed by the caller, so
+ * API classes never touch Cypress themselves and steps read the result with
+ * `.then`: `roomsApi.get().then(({ rooms }) => ...)`.
  */
 export abstract class BaseApi {
-  protected request(call: ApiRequest, use?: (body: unknown) => void): void {
+  protected request<Body>(call: ApiRequest): Cypress.Chainable<NonNullable<Body>> {
     const users = Users.Instance;
-    cy.request({
-      method: "POST",
-      url: "/ui-api/auth/login",
-      body: { username: users.username, password: users.password },
-      log: false,
-    }).then((login) => {
-      cy.request({
-        method: call.method,
-        url: call.url,
-        body: call.body,
-        headers: { Cookie: `token=${login.body.token}` },
-      }).then((response) => use?.(response.body));
-    });
+    return cy
+      .request({
+        method: "POST",
+        url: "/ui-api/auth/login",
+        body: { username: users.username, password: users.password },
+        log: false,
+      })
+      .then((login) =>
+        cy
+          .request<Body>({
+            method: call.method,
+            url: call.url,
+            body: call.body,
+            headers: { Cookie: `token=${login.body.token}` },
+          })
+          .its("body"),
+      );
   }
 }
