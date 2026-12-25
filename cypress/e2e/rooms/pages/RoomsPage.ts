@@ -1,6 +1,7 @@
 import { BasePage } from "../../../fixtures/BasePage";
 import type { ApiWait } from "../../../fixtures/ApiWait";
 import { waitForRequest } from "../../../fixtures/decorators";
+import { RoomsApi } from "../api/RoomsApi";
 
 const createRoomRequest: ApiWait = { method: "POST", url: "/ui-api/room" };
 
@@ -8,8 +9,8 @@ const createRoomRequest: ApiWait = { method: "POST", url: "/ui-api/room" };
  * The admin rooms page: the room list, with the new-room form under it.
  *
  * A singleton (`RoomsPage.Instance`), so every step file shares one instance
- * and its record of the rooms the tests created, for cleanup once the feature
- * is done.
+ * and its record of the rooms the tests created, deleted once the feature is
+ * done (AfterAll in rooms.spec.ts).
  */
 export class RoomsPage extends BasePage {
   private static instance: RoomsPage | undefined;
@@ -28,6 +29,8 @@ export class RoomsPage extends BasePage {
   /** Ids of the rooms created through this page, for cleanup. */
   readonly createdRoomIds: number[] = [];
 
+  private readonly api = new RoomsApi();
+
   protected readonly path = "/admin/rooms";
   protected readonly selectors = {
     name: "#roomName",
@@ -36,30 +39,23 @@ export class RoomsPage extends BasePage {
     create: "#createRoom",
     error: ".alert-danger",
     // New rooms are appended, so the last row is the room just created.
-    latestRow: "[data-testid='roomlisting']:last",
     latestName: "[data-testid='roomlisting']:last p[id^='roomName']",
     latestType: "[data-testid='roomlisting']:last p[id^='type']",
     latestPrice: "[data-testid='roomlisting']:last p[id^='roomPrice']",
   };
 
-  /** Fill in the new-room form and submit it, whether or not the app accepts it. */
-  @waitForRequest(createRoomRequest)
-  submitRoom(name: string, type: string, price: string): void {
-    this.type(this.selectors.name, name);
-    this.select(this.selectors.type, type);
-    this.type(this.selectors.price, price);
-    this.click(this.selectors.create);
-  }
-
   /**
-   * Create a room that must succeed: submit it, wait until it is the last row
-   * of the list (the list refreshes after the create request), then record its
-   * id for cleanup.
+   * Fill in the new-room form and submit it, then record the new room's id for
+   * cleanup. Works for rooms the app refuses too: then there is no id to record.
    */
   createRoom(name: string, type: string, price: string): void {
     this.submitRoom(name, type, price);
-    this.assert(this.selectors.latestName, "have.text", name);
-    this.saveLatestRoomId();
+    this.saveCreatedRoomId(name);
+  }
+
+  /** Delete every room recorded in createdRoomIds, through the API. */
+  deleteCreatedRooms(): void {
+    for (const id of this.createdRoomIds.splice(0)) this.api.delete(id);
   }
 
   assertLatestRoom(name: string, type: string, price: string): void {
@@ -68,14 +64,22 @@ export class RoomsPage extends BasePage {
     this.assert(this.selectors.latestPrice, "have.text", price);
   }
 
+  @waitForRequest(createRoomRequest)
+  private submitRoom(name: string, type: string, price: string): void {
+    this.type(this.selectors.name, name);
+    this.select(this.selectors.type, type);
+    this.type(this.selectors.price, price);
+    this.click(this.selectors.create);
+  }
+
   /**
-   * Record the id of the last room in the list. Only correct once the new room
-   * is confirmed as the last row, which createRoom() does first. Rows are
-   * rendered with id="room<id>".
+   * Ask the API for the room's id. Runs after the create request has finished
+   * (submitRoom waits for it), so a created room is already there; a refused
+   * one has no id and nothing is recorded.
    */
-  private saveLatestRoomId(): void {
-    this.read(this.selectors.latestRow, "id", (rowId) => {
-      this.createdRoomIds.push(Number(rowId.replace("room", "")));
+  private saveCreatedRoomId(name: string): void {
+    this.api.findIdByName(name, (id) => {
+      if (id !== undefined) this.createdRoomIds.push(id);
     });
   }
 

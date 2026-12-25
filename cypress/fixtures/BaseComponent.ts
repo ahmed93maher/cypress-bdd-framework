@@ -1,4 +1,4 @@
-import type { Actionable, Expected, Readable, Verifiable } from "./contracts";
+import type { Actionable, Expected, Verifiable } from "./contracts";
 
 /**
  * Anything on screen with its own selectors: a whole page, or a piece of UI
@@ -24,7 +24,7 @@ import type { Actionable, Expected, Readable, Verifiable } from "./contracts";
  * No "ready" step of its own: every action and assertion retries until its
  * element is there.
  */
-export abstract class BaseComponent implements Actionable, Verifiable, Readable {
+export abstract class BaseComponent implements Actionable, Verifiable {
   /** Every element this class uses: name -> selector string. */
   protected abstract readonly selectors: Record<string, string>;
 
@@ -49,15 +49,6 @@ export abstract class BaseComponent implements Actionable, Verifiable, Readable 
   /** Any `.should()` assertion on the element, retried by Cypress. */
   assert(selector: string, assertion: string, ...expected: Expected): void {
     this.getElement(selector).should(assertion, ...expected);
-  }
-
-  // ---- Reads: the Readable contract (contracts.ts) ----
-
-  /** Read an attribute of the element and pass it to `use`. */
-  read(selector: string, attribute: string, use: (value: string) => void): void {
-    this.getElement(selector)
-      .invoke("attr", attribute)
-      .then((value) => use(String(value)));
   }
 
   // ---- The one place an element is looked up ----

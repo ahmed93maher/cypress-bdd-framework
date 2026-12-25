@@ -9,7 +9,7 @@ a guest site, an admin panel, rooms, bookings and messages, backed by real APIs.
 It runs locally in Docker, so every run starts from a clean, known app, never a
 shared demo site someone else has changed.
 
-> **Status:** milestone 2 of 6: components and a second feature (room management).
+> **Status:** milestone 3 of 6 under way: an API layer, room ids from the API and cleanup after each feature are in; test-data builders and API setup are next.
 
 ## Framework at a glance
 
@@ -59,16 +59,18 @@ cypress/
         login.feature       the scenarios
         login.spec.ts       its spec file: steps only this feature uses
     rooms/
+      api/                  RoomsApi.ts: the rooms part of the app's API
       pages/                RoomsPage.ts
-      tests/                rooms.feature + rooms.spec.ts
+      tests/                rooms.feature + rooms.spec.ts (with its AfterAll cleanup)
     home/pages/             HomePage.ts
   fixtures/
-    BaseComponent.ts        selectors + type / click / select / assert / read: the one class that touches elements
+    BaseComponent.ts        selectors + type / click / select / assert: the one class that touches elements
+    BaseApi.ts              the one class that calls the app's API (cy.request), signing in as Users
     BasePage.ts             a component with an address: adds path + visit
     Users.ts                singleton: the username to sign in as, and the shared password
     decorators.ts           page-method decorators, e.g. @waitForRequest
     ApiWait.ts              the model for one API call a page waits for
-    contracts.ts            Actionable, Navigable, Verifiable, Readable
+    contracts.ts            Actionable, Navigable, Verifiable
   support/
     e2e.ts                  global hooks
 docker-compose.yml          the app (pinned images) and the Cypress runner
@@ -195,14 +197,19 @@ not a page and can't be visited, so it doesn't extend `BasePage`, and no page
 has to know about it. The hierarchy stays two levels deep: `BaseComponent` ->
 `BasePage` -> each page.
 
-**Pages that create data remember it.** `RoomsPage` is a singleton
-(`RoomsPage.Instance`), and every room a test creates has its id recorded in
-`createdRoomIds`. `createRoom()` submits the form, waits until the new room is
-the last row of the list, and ends by reading that row's id (`read()` in
-`BaseComponent` hands the value to the page, so the page still has no Cypress
-in it). A submission that is expected to fail goes through `submitRoom()`
-instead, so it never records anything. Deleting the recorded rooms once a
-feature finishes comes with milestone 3.
+**An API layer beside the UI layer.** `BaseApi` is to the app's API what
+`BaseComponent` is to the UI: the one class that calls it (`cy.request`),
+signing in as the user in `Users` and handing the response to a callback, so
+nothing above it touches Cypress. Each module has its own API class next to its
+pages (`rooms/api/RoomsApi.ts`: `findIdByName`, `delete`).
+
+**Features clean up what they create.** `RoomsPage` is a singleton
+(`RoomsPage.Instance`) that records the id of every room a test creates in
+`createdRoomIds`. `createRoom()` submits the form, waits for the create request,
+and ends by asking the API for the new room's id; a room the app refused has no
+id, so one create step serves happy and negative paths alike. Once every
+scenario in `rooms.feature` has run, an `AfterAll` hook in `rooms.spec.ts`
+deletes the recorded rooms through the API, so runs don't pile up data.
 
 **No fixed waits.** Nothing calls `cy.wait(ms)`. Actions wait on the network
 request they trigger (the `@waitForRequest` decorator), and every action or
@@ -240,7 +247,7 @@ Each run writes `reports/cucumber-report.html` and `reports/cucumber-report.json
 
 1. ~~Setup: app in Docker, Cypress + TypeScript + Cucumber, first feature~~
 2. ~~Components (admin navbar) and a second feature (rooms)~~
-3. API and data: API client, test-data builders, setup through the API; get a created room's id from the API (not the page), so one create step serves both happy and negative paths and the "tries to create" step goes; delete the recorded rooms once a feature finishes
+3. API and data: ~~API layer (BaseApi + module API classes)~~, ~~created room ids from the API, one create step for happy and negative paths~~, ~~delete created rooms after each feature~~; test-data builders, setup through the API
 4. Coverage: booking, rooms, contact; unhappy paths and Scenario Outlines
 5. CI: GitHub Actions, smoke on push and full suite nightly, report artifacts
 6. Polish: lint rules (including a ban on `cy.wait(ms)`), report screenshot

@@ -1,4 +1,4 @@
-import { Then, When } from "@badeball/cypress-cucumber-preprocessor";
+import { AfterAll, Then, When } from "@badeball/cypress-cucumber-preprocessor";
 import { RoomsPage } from "../pages/RoomsPage";
 
 // The spec file for rooms.feature: steps only this feature uses.
@@ -12,13 +12,6 @@ When(
   },
 );
 
-When(
-  "user tries to create a {string} room named {string} priced {string}",
-  (type: string, name: string, price: string) => {
-    roomsPage.submitRoom(name, type, price);
-  },
-);
-
 Then(
   "user sees the latest room listed as {string}, {string}, priced {string}",
   (name: string, type: string, price: string) => {
@@ -28,4 +21,9 @@ Then(
 
 Then("user sees the error {string}", (message: string) => {
   roomsPage.assertError(message);
+});
+
+// Once every scenario in rooms.feature has run, delete the rooms they created.
+AfterAll(() => {
+  roomsPage.deleteCreatedRooms();
 });

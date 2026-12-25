@@ -14,5 +14,5 @@ Feature: Room management
     Then user sees the latest room listed as "Garden 201", "Double", priced "150"
 
   Scenario: Validate a room cannot be created without a price
-    When user tries to create a "Single" room named "No Price" priced ""
+    When user creates a "Single" room named "No Price" priced ""
     Then user sees the error "Failed to create room"
