@@ -16,3 +16,8 @@ Feature: Room management
   Scenario: Validate a room cannot be created without a price
     When user creates a "Single" room named "No Price" priced ""
     Then user sees the error "Failed to create room"
+
+  Scenario: Verify a room added through the API is listed
+    Given a "Suite" room named "Garden 301" priced "300" exists
+    When user opens the rooms page
+    Then user sees the latest room listed as "Garden 301", "Suite", priced "300"

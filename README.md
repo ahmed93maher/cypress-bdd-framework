@@ -9,7 +9,7 @@ a guest site, an admin panel, rooms, bookings and messages, backed by real APIs.
 It runs locally in Docker, so every run starts from a clean, known app, never a
 shared demo site someone else has changed.
 
-> **Status:** milestone 3 of 6 under way: an API layer, room ids from the API and cleanup after each feature are in; test-data builders and API setup are next.
+> **Status:** milestone 3 of 6: an API layer, test data built and created through the API, and cleanup after each feature.
 
 ## Framework at a glance
 
@@ -60,6 +60,8 @@ cypress/
         login.spec.ts                   its spec file: steps only this feature uses
     rooms/
       api/rooms.api.ts                  the rooms endpoints of the app's API
+      data/room.model.ts                the Room model
+      data/room.builder.ts              complete test rooms with sensible defaults
       pages/rooms.page.ts
       tests/rooms.feature
       tests/rooms.spec.ts               steps + the AfterAll cleanup
@@ -78,9 +80,9 @@ docker-compose.yml                      the app (pinned images) and the Cypress 
 ```
 
 Files are lowercase and named by their role: `.page.ts`, `.component.ts`,
-`.api.ts`, `.spec.ts`, `.decorator.ts`, `.model.ts`, `.interface.ts`,
-`.data.ts`; the class inside keeps its own name (`rooms.page.ts` holds
-`RoomsPage`).
+`.api.ts`, `.model.ts`, `.builder.ts`, `.spec.ts`, `.decorator.ts`,
+`.interface.ts`, `.data.ts`; the class inside keeps its own name
+(`rooms.page.ts` holds `RoomsPage`).
 
 ## Design decisions
 
@@ -218,6 +220,23 @@ roomsApi.get().then(({ rooms }) => roomsPage.saveCreatedRoomId(name, rooms));
 That `.then` on an API result is the one Cypress method steps use, chosen for
 readability over a hand-rolled callback.
 
+**Test data is built, and set up through the API.** `buildRoom({...})`
+(`rooms/data/room.builder.ts`) returns a complete, valid room; a test overrides
+only the fields it cares about, and every other field (description, image,
+features) gets a default, so tests don't repeat details they never check. When
+a scenario needs a room to already exist, it creates one in a single API call
+instead of clicking through the form:
+
+```gherkin
+Given a "Suite" room named "Garden 301" priced "300" exists   # RoomsApi.create(buildRoom(...))
+When user opens the rooms page
+Then user sees the latest room listed as "Garden 301", "Suite", priced "300"
+```
+
+The UI form is tested once, by the create-room scenario; every other scenario
+that needs a room gets it through the API, which is faster and can't fail on
+an unrelated form bug.
+
 **Features clean up what they create.** `RoomsPage` is a singleton
 (`RoomsPage.Instance`) that records the id of every room a test creates in
 `createdRoomIds`. The create request returns no id, so after `createRoom()`
@@ -265,7 +284,7 @@ Each run writes `reports/cucumber-report.html` and `reports/cucumber-report.json
 
 1. ~~Setup: app in Docker, Cypress + TypeScript + Cucumber, first feature~~
 2. ~~Components (admin navbar) and a second feature (rooms)~~
-3. API and data: ~~API layer (BaseApi + module API classes)~~, ~~created room ids from the API, one create step for happy and negative paths~~, ~~delete created rooms after each feature~~; test-data builders, setup through the API
+3. ~~API and data: API layer, room ids from the API, cleanup after each feature, test-data builders, setup through the API~~
 4. Coverage: booking, rooms, contact; unhappy paths and Scenario Outlines
 5. CI: GitHub Actions, smoke on push and full suite nightly, report artifacts
 6. Polish: lint rules (including a ban on `cy.wait(ms)`), report screenshot
